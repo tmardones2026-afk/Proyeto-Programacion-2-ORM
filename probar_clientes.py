@@ -1,5 +1,7 @@
 
-from database import SessionLocal
+from database_pruebas import engine_pruebas, SessionPruebas
+from database import Base
+import models
 from crud.cliente_crud import (
     crear_cliente,
     listar_clientes,
@@ -10,7 +12,8 @@ from crud.cliente_crud import (
 
 import uuid
 
-db = SessionLocal()
+Base.metadata.create_all(bind=engine_pruebas)
+db = SessionPruebas()
 
 try:
     # Generamos un correo diferente en cada ejecución
