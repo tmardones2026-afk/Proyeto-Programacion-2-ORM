@@ -6,12 +6,12 @@ import customtkinter as ctk
 
 from crud.cliente_crud import (
     actualizar_cliente,
-    contar_pedidos_por_cliente,
+    buscar_cliente,
     crear_cliente,
     eliminar_cliente,
-    listar_clientes,
-    obtener_cliente
+    listar_clientes
 )
+from crud.estadistica_crud import contar_pedidos_por_cliente
 from database import SessionLocal
 from gui.tema import TEXTO, TEXTO_SUAVE, fuente
 from gui.widgets.componentes import (
@@ -165,9 +165,9 @@ class PanelClientes(ctk.CTkFrame):
             return
 
         with SessionLocal() as db:
-            cliente = obtener_cliente(db, id_cliente)
-
-            if cliente is None:
+            try:
+                cliente = buscar_cliente(db, id_cliente)
+            except ValueError:
                 return
 
             datos = (cliente.nombre, cliente.correo)

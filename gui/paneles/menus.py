@@ -10,7 +10,8 @@ from crud.menu_crud import (
     crear_menu,
     eliminar_menu,
     listar_menus,
-    obtener_menu
+    obtener_menu_por_id,
+    reemplazar_ingredientes_menu
 )
 from database import SessionLocal
 from gui.tema import (
@@ -269,9 +270,9 @@ class PanelMenus(ctk.CTkFrame):
             return
 
         with SessionLocal() as db:
-            menu = obtener_menu(db, id_menu)
-
-            if menu is None:
+            try:
+                menu = obtener_menu_por_id(db, id_menu)
+            except ValueError:
                 return
 
             datos = (menu.nombre, menu.descripcion, menu.precio)
@@ -384,8 +385,19 @@ class PanelMenus(ctk.CTkFrame):
             )
             return
 
+        if not self.ingredientes_menu:
+            messagebox.showerror(
+                "Faltan ingredientes",
+                "Agrega al menos un ingrediente al menú.",
+                parent=self.winfo_toplevel()
+            )
+            return
+
         ingredientes = [
-            (item["id"], item["cantidad"])
+            {
+                "ingrediente_id": item["id"],
+                "cantidad_requerida": item["cantidad"]
+            }
             for item in self.ingredientes_menu
         ]
 
@@ -398,8 +410,10 @@ class PanelMenus(ctk.CTkFrame):
                     mensaje = "Menú creado correctamente."
                 else:
                     actualizar_menu(
-                        db, self.id_actual, nombre, descripcion,
-                        precio, ingredientes
+                        db, self.id_actual, nombre, descripcion, precio
+                    )
+                    reemplazar_ingredientes_menu(
+                        db, self.id_actual, ingredientes
                     )
                     mensaje = "Menú actualizado correctamente."
         except ValueError as error:

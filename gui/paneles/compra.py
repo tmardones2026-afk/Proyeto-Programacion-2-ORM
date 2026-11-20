@@ -4,13 +4,14 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from boleta import generar_boleta
+from compra import confirmar_compra
 from crud.cliente_crud import listar_clientes
 from crud.menu_crud import listar_menus
-from crud.pedido_crud import crear_pedido
 from database import SessionLocal
 from gui.tema import ACENTO, TEXTO, TEXTO_SUAVE, fuente
 from gui.utilidades import formato_clp, parse_numero
-from gui.widgets.boleta import VentanaBoleta
+from gui.widgets.ventana_boleta import VentanaBoleta
 from gui.widgets.componentes import (
     Tarjeta,
     boton_peligro,
@@ -452,13 +453,15 @@ class PanelCompra(ctk.CTkFrame):
         if not confirmar:
             return
 
-        items = [
-            (item["id"], item["cantidad"]) for item in self.carrito
-        ]
+        carrito = {
+            item["id"]: item["cantidad"] for item in self.carrito
+        }
 
         try:
             with SessionLocal() as db:
-                pedido = crear_pedido(db, cliente_id, items)
+                pedido = confirmar_compra(db, cliente_id, carrito)
+                pedido_id = pedido.id
+                texto = generar_boleta(db, pedido_id)
         except ValueError as error:
             messagebox.showerror(
                 "No se pudo registrar el pedido",
@@ -467,10 +470,10 @@ class PanelCompra(ctk.CTkFrame):
             )
             return
 
-        VentanaBoleta(self.winfo_toplevel(), pedido)
+        VentanaBoleta(self.winfo_toplevel(), texto)
 
         self.carrito = []
         self._refrescar_carrito()
         self.app.notificar(
-            f"Pedido #{pedido['id']} registrado correctamente."
+            f"Pedido #{pedido_id} registrado correctamente."
         )

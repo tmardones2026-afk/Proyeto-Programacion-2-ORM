@@ -2,7 +2,7 @@
 
 import customtkinter as ctk
 
-from crud.pedido_crud import (
+from crud.estadistica_crud import (
     ingredientes_mas_usados,
     menus_mas_comprados,
     resumen_general,

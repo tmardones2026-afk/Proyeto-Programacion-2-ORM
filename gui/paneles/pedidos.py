@@ -4,16 +4,16 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from boleta import generar_boleta
 from crud.cliente_crud import listar_clientes
-from crud.pedido_crud import (
-    eliminar_pedido,
-    listar_pedidos,
-    obtener_pedido
+from crud.estadistica_crud import (
+    eliminar_pedido_completo,
+    listar_pedidos_detallados
 )
 from database import SessionLocal
 from gui.tema import TEXTO_SUAVE, fuente
 from gui.utilidades import formato_clp, formato_fecha
-from gui.widgets.boleta import VentanaBoleta
+from gui.widgets.ventana_boleta import VentanaBoleta
 from gui.widgets.componentes import (
     boton_peligro,
     boton_primario,
@@ -132,14 +132,16 @@ class PanelPedidos(ctk.CTkFrame):
         cliente_id = self.mapa_clientes.get(self.combo_cliente.get())
 
         with SessionLocal() as db:
-            pedidos = listar_pedidos(db, cliente_id)
+            pedidos = listar_pedidos_detallados(db, cliente_id)
 
         filtrados = []
 
         for pedido in pedidos:
+            descripcion = pedido["descripcion"] or ""
+
             if texto and (
                 texto not in pedido["cliente"].lower()
-                and texto not in pedido["descripcion"].lower()
+                and texto not in descripcion.lower()
                 and texto not in str(pedido["id"])
             ):
                 continue
@@ -150,7 +152,7 @@ class PanelPedidos(ctk.CTkFrame):
             (
                 pedido["id"],
                 pedido["cliente"],
-                pedido["descripcion"],
+                pedido["descripcion"] or "",
                 formato_fecha(pedido["fecha"]),
                 pedido["cantidad_menus"],
                 formato_clp(pedido["total"])
@@ -180,19 +182,19 @@ class PanelPedidos(ctk.CTkFrame):
             )
             return
 
-        with SessionLocal() as db:
-            pedido = obtener_pedido(db, id_pedido)
-
-        if pedido is None:
+        try:
+            with SessionLocal() as db:
+                texto = generar_boleta(db, id_pedido)
+        except ValueError as error:
             messagebox.showerror(
                 "Pedido no encontrado",
-                "El pedido seleccionado ya no existe.",
+                str(error),
                 parent=self.winfo_toplevel()
             )
             self.refrescar()
             return
 
-        VentanaBoleta(self.winfo_toplevel(), pedido, copia=True)
+        VentanaBoleta(self.winfo_toplevel(), texto, copia=True)
 
     def _eliminar(self):
         id_pedido = self.tabla.seleccion_id()
@@ -217,7 +219,7 @@ class PanelPedidos(ctk.CTkFrame):
 
         try:
             with SessionLocal() as db:
-                eliminar_pedido(db, id_pedido)
+                eliminar_pedido_completo(db, id_pedido)
         except ValueError as error:
             messagebox.showerror(
                 "No se pudo eliminar",

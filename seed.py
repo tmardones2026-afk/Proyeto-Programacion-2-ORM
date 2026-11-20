@@ -181,7 +181,10 @@ def sembrar():
                 continue
 
             items = [
-                (mapa_ingredientes[ingrediente].id, cantidad)
+                {
+                    "ingrediente_id": mapa_ingredientes[ingrediente].id,
+                    "cantidad_requerida": cantidad
+                }
                 for ingrediente, cantidad in receta
             ]
             crear_menu(db, nombre, descripcion, precio, items)

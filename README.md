@@ -46,11 +46,14 @@ python app.py
 Proyecto-Programacion-2-ORM/
 ├── app.py                  # Punto de entrada de la interfaz gráfica
 ├── seed.py                 # Datos de ejemplo para probar/demostrar
+├── compra.py               # Carrito y confirmación de compra (equipo)
+├── boleta.py               # Generación de boleta en texto (equipo)
 ├── crud/
 │   ├── ingrediente_crud.py
-│   ├── cliente_crud.py
-│   ├── menu_crud.py
-│   └── pedido_crud.py      # Pedidos y consultas de estadísticas
+│   ├── cliente_crud.py     # CRUD de clientes (rama PPasten)
+│   ├── menu_crud.py        # CRUD de menús (rama BArrué)
+│   ├── pedido_crud.py      # CRUD de pedidos (rama PPasten)
+│   └── estadistica_crud.py # Consultas y estadísticas para la GUI
 ├── gui/
 │   ├── app.py              # Ventana principal y navegación
 │   ├── tema.py             # Colores y tipografías
@@ -58,7 +61,7 @@ Proyecto-Programacion-2-ORM/
 │   ├── widgets/
 │   │   ├── tabla.py        # Tabla reutilizable (Treeview)
 │   │   ├── componentes.py  # Tarjetas, botones, campos y combos
-│   │   └── boleta.py       # Ventana de boleta
+│   │   └── ventana_boleta.py # Ventana de boleta
 │   └── paneles/
 │       ├── inicio.py
 │       ├── ingredientes.py

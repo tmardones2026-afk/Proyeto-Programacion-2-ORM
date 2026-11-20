@@ -2,7 +2,10 @@
 
 import customtkinter as ctk
 
-from crud.pedido_crud import listar_pedidos, resumen_general
+from crud.estadistica_crud import (
+    listar_pedidos_detallados,
+    resumen_general
+)
 from database import SessionLocal
 from gui.tema import (
     ACENTO,
@@ -172,7 +175,7 @@ class PanelInicio(ctk.CTkFrame):
     def on_show(self):
         with SessionLocal() as db:
             resumen = resumen_general(db)
-            pedidos = listar_pedidos(db)[:6]
+            pedidos = listar_pedidos_detallados(db)[:6]
             ingredientes = (
                 db.query(Ingrediente)
                 .order_by(Ingrediente.cantidad)
