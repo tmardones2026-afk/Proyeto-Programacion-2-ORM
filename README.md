@@ -18,10 +18,10 @@ registrar compras, generar boletas y visualizar estadísticas.
 ## Instalación
 
 ### 1. Clonar el repositorio
-git clone URL_DEL_REPOSITORIO <- pega la url de tu repositorio aqui!
+git clone https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
 
 ### 2. Entrar a la carpeta
-cd Proyecto-Programacion-2-ORM
+cd Proyeto-Programacion-2-ORM
 
 ### 3. Crear el entorno virtual
 python -m venv .venv
@@ -91,6 +91,18 @@ para navegar entre los módulos:
 
 Los gráficos se generan con Matplotlib y los datos se guardan en SQLite
 mediante SQLAlchemy.
+
+## Guía rápida de uso
+
+1. **Ingredientes**: agrega el inventario base con nombre, tipo, cantidad y unidad de medida.
+2. **Menús**: crea un menú, asígnale un precio y agrega sus ingredientes con la cantidad requerida.
+3. **Clientes**: registra nombre y correo electrónico (el correo no se puede repetir).
+4. **Compra**: selecciona el cliente, agrega menús al carrito y genera la boleta; el pedido queda guardado.
+5. **Pedidos**: filtra por cliente, revisa la boleta o elimina un pedido.
+6. **Gráficos**: elige ventas diarias, semanales, mensuales o anuales, menús más vendidos o ingredientes más usados.
+
+Para la demostración se recomienda ejecutar `python seed.py` y luego crear
+un par de registros en vivo.
 
 ## Distribución del equipo
 
