@@ -18,10 +18,10 @@ registrar compras, generar boletas y visualizar estadísticas.
 ## Instalación
 
 ### 1. Clonar el repositorio
-git clone URL_DEL_REPOSITORIO <- pega la url de tu repositorio aqui!
+git clone https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
 
 ### 2. Entrar a la carpeta
-cd Proyecto-Programacion-2-ORM
+cd Proyeto-Programacion-2-ORM
 
 ### 3. Crear el entorno virtual
 python -m venv .venv
@@ -35,17 +35,77 @@ python -m pip install -r requirements.txt
 ### 6. Crear las tablas
 python main.py
 
-## Estructura inicial
+### 7. (Opcional) Cargar datos de ejemplo
+python seed.py
+
+### 8. Ejecutar la interfaz gráfica
+python app.py
+
+## Estructura del proyecto
 
 Proyecto-Programacion-2-ORM/
+├── app.py                  # Punto de entrada de la interfaz gráfica
+├── seed.py                 # Datos de ejemplo para probar/demostrar
+├── compra.py               # Carrito y confirmación de compra (equipo)
+├── boleta.py               # Generación de boleta en texto (equipo)
 ├── crud/
-│   └── ingrediente_crud.py
+│   ├── ingrediente_crud.py
+│   ├── cliente_crud.py     # CRUD de clientes (rama PPasten)
+│   ├── menu_crud.py        # CRUD de menús (rama BArrué)
+│   ├── pedido_crud.py      # CRUD de pedidos (rama PPasten)
+│   └── estadistica_crud.py # Consultas y estadísticas para la GUI
+├── gui/
+│   ├── app.py              # Ventana principal y navegación
+│   ├── tema.py             # Colores y tipografías
+│   ├── utilidades.py       # Formatos de moneda, fecha y números
+│   ├── widgets/
+│   │   ├── tabla.py        # Tabla reutilizable (Treeview)
+│   │   ├── componentes.py  # Tarjetas, botones, campos y combos
+│   │   └── ventana_boleta.py # Ventana de boleta
+│   └── paneles/
+│       ├── inicio.py
+│       ├── ingredientes.py
+│       ├── menus.py
+│       ├── clientes.py
+│       ├── compra.py
+│       ├── pedidos.py
+│       └── graficos.py
 ├── database.py
 ├── models.py
 ├── main.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
+
+## Interfaz gráfica
+
+La aplicación se abre con `python app.py` y cuenta con una barra lateral
+para navegar entre los módulos:
+
+| Panel | Funcionalidad |
+|---|---|
+| Inicio | Resumen de clientes, menús, ingredientes, pedidos, ventas y stock bajo |
+| Ingredientes | CRUD completo con búsqueda, nombre único y control de stock |
+| Menús | CRUD con nombre, descripción, precio y receta de ingredientes |
+| Clientes | CRUD completo con búsqueda y validación de correo único |
+| Compra | Selección de cliente, carrito de menús, boleta y guardado del pedido |
+| Pedidos | Historial filtrable por cliente, detalle/boleta y eliminación |
+| Gráficos | Ventas diarias, semanales, mensuales y anuales; menús más vendidos e ingredientes más usados |
+
+Los gráficos se generan con Matplotlib y los datos se guardan en SQLite
+mediante SQLAlchemy.
+
+## Guía rápida de uso
+
+1. **Ingredientes**: agrega el inventario base con nombre, tipo, cantidad y unidad de medida.
+2. **Menús**: crea un menú, asígnale un precio y agrega sus ingredientes con la cantidad requerida.
+3. **Clientes**: registra nombre y correo electrónico (el correo no se puede repetir).
+4. **Compra**: selecciona el cliente, agrega menús al carrito y genera la boleta; el pedido queda guardado.
+5. **Pedidos**: filtra por cliente, revisa la boleta o elimina un pedido.
+6. **Gráficos**: elige ventas diarias, semanales, mensuales o anuales, menús más vendidos o ingredientes más usados.
+
+Para la demostración se recomienda ejecutar `python seed.py` y luego crear
+un par de registros en vivo.
 
 ## Distribución del equipo
 
@@ -78,7 +138,9 @@ Integrante 4:
 - Base de datos: implementada.
 - Modelos ORM: implementados.
 - CRUD de ingredientes: implementado y probado.
-- Clientes, menús y pedidos: pendientes.
-- Interfaz gráfica: pendiente.
-- Estadísticas: pendientes.
-- Integración general: pendiente.
+- CRUD de clientes: implementado y probado.
+- CRUD de menús: implementado y probado.
+- CRUD de pedidos: implementado y probado.
+- Interfaz gráfica: implementada (7 paneles).
+- Estadísticas: implementadas con Matplotlib.
+- Integración general: implementada y probada.

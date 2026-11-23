@@ -56,6 +56,10 @@ def listar_ingredientes(db: Session):
     ).all()
 
 
+def obtener_ingrediente(db: Session, ingrediente_id: int):
+    return db.get(Ingrediente, ingrediente_id)
+
+
 def actualizar_ingrediente(
     db: Session,
     ingrediente_id: int,

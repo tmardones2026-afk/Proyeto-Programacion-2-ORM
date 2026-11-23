@@ -48,7 +48,8 @@ class Menu(Base):
 
     ingredientes = relationship(
         "MenuIngrediente",
-        back_populates="menu"
+        back_populates="menu",
+        cascade="all, delete-orphan"
     )
 
     detalles_pedido = relationship(
