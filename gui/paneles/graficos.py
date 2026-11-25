@@ -196,10 +196,12 @@ class PanelGraficos(ctk.CTkFrame):
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = True
                 color = INFO
+                etiqueta_x = "Unidades vendidas"
             else:
                 etiquetas, valores = ingredientes_mas_usados(db)
                 horizontal = True
                 color = EXITO
+                etiqueta_x = "Cantidad utilizada (según unidad)"
 
         self.figura.clear()
         self.figura.patch.set_facecolor(SUPERFICIE)
