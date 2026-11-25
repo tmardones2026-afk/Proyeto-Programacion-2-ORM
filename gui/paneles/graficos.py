@@ -235,7 +235,7 @@ class PanelGraficos(ctk.CTkFrame):
                 etiquetas, valores, color=color, height=0.6
             )
             ejes.set_xlabel(
-                "Cantidad", color=TEXTO_SUAVE, fontsize=10
+                etiqueta_x, color=TEXTO_SUAVE, fontsize=10
             )
             ejes.set_xlim(0, max(valores) * 1.18)
             ejes.xaxis.set_major_formatter(
