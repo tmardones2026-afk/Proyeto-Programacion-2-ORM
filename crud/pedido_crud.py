@@ -59,6 +59,25 @@ def listar_pedidos(db: Session):
     ).all()
 
 
+def listar_pedidos_por_cliente(db: Session, cliente_id: int):
+
+    # Comprobar que el cliente exista
+    cliente = db.get(Cliente, cliente_id)
+
+    if cliente is None:
+        raise ValueError("El cliente no existe.")
+
+    # Buscar solamente los pedidos de ese cliente
+    pedidos = (
+        db.query(Pedido)
+        .filter(Pedido.cliente_id == cliente_id)
+        .order_by(Pedido.fecha_creacion.desc())
+        .all()
+    )
+
+    return pedidos
+
+
 # BUSCAR PEDIDO (r)
 def buscar_pedido(db: Session, pedido_id: int):
     pedido = db.get(Pedido, pedido_id)
@@ -80,6 +99,14 @@ def actualizar_pedido(
 ):
     # Buscar el pedido que queremos modificar
     pedido = buscar_pedido(db, pedido_id)
+
+    if pedido.detalles:
+        raise ValueError(
+            "No se puede modificar un pedido "
+            "que ya tiene detalles de compra asociados."
+        )
+
+
 
     # Comprobar que el cliente exista
     cliente = db.get(Cliente, cliente_id)
