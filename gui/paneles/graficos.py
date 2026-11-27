@@ -11,6 +11,7 @@ from crud.estadistica_crud import (
 from database import SessionLocal
 from gui.tema import (
     ACENTO,
+    ADVERTENCIA,
     BORDE,
     EXITO,
     INFO,
@@ -69,6 +70,7 @@ class PanelGraficos(ctk.CTkFrame):
                 "Ventas mensuales",
                 "Ventas anuales",
                 "Menús más comprados",
+                "Menús más comprados (pastel)",
                 "Ingredientes más usados"
             ],
             width=240
@@ -176,6 +178,8 @@ class PanelGraficos(ctk.CTkFrame):
         tipo = self.combo_tipo.get()
 
         with SessionLocal() as db:
+            es_pastel = False
+
             if tipo == "Ventas diarias":
                 etiquetas, valores = ventas_por_periodo(db, "diario")
                 horizontal = False
@@ -196,6 +200,11 @@ class PanelGraficos(ctk.CTkFrame):
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = True
                 color = INFO
+            elif tipo == "Menús más comprados (pastel)":
+                etiquetas, valores = menus_mas_comprados(db)
+                horizontal = False
+                color = INFO
+                es_pastel = True
             else:
                 etiquetas, valores = ingredientes_mas_usados(db)
                 horizontal = True
@@ -228,7 +237,39 @@ class PanelGraficos(ctk.CTkFrame):
             self.lbl_info.configure(text="Sin datos")
             return
 
-        if horizontal:
+        if es_pastel:
+            colores = [
+                ACENTO, INFO, EXITO, ADVERTENCIA, PELIGRO,
+                "#9b59b6", "#1abc9c", "#e67e22"
+            ]
+            colores = colores[:len(etiquetas)] or ["#888888"]
+            cuñas, textos, porcentajes = ejes.pie(
+                valores,
+                labels=etiquetas,
+                autopct=lambda porcentaje: (
+                    f"{porcentaje:.1f}%"
+                    if porcentaje >= 4 else ""
+                ),
+                startangle=90,
+                colors=colores,
+                wedgeprops={"edgecolor": SUPERFICIE, "linewidth": 1}
+            )
+
+            for texto in textos:
+                texto.set_color(TEXTO)
+                texto.set_fontsize(9)
+
+            for porcentaje in porcentajes:
+                porcentaje.set_color(TEXTO)
+                porcentaje.set_fontsize(8)
+
+            ejes.set_ylabel("")
+            ejes.set_title(
+                "Distribución de menús más comprados",
+                color=TEXTO_SUAVE,
+                fontsize=11
+            )
+        elif horizontal:
             barras = ejes.barh(
                 etiquetas, valores, color=color, height=0.6
             )
