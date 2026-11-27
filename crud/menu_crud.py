@@ -26,7 +26,7 @@ def _validar_y_resolver_ingredientes(
     Espera elementos tipo: {"ingrediente_id": int, "cantidad_requerida": float}
     """
     if not ingredientes_data:
-        return []
+        raise ValueError("El menú debe tener al menos un ingrediente.")
 
     resueltos: list[tuple[Ingrediente, float]] = []
     ids_vistos: set[int] = set()

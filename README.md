@@ -61,7 +61,8 @@ Proyecto-Programacion-2-ORM/
 │   ├── widgets/
 │   │   ├── tabla.py        # Tabla reutilizable (Treeview)
 │   │   ├── componentes.py  # Tarjetas, botones, campos y combos
-│   │   └── ventana_boleta.py # Ventana de boleta
+│   │   ├── ventana_boleta.py # Ventana de boleta
+│   │   └── ventana_ayuda.py  # Ayuda rápida (F1)
 │   └── paneles/
 │       ├── inicio.py
 │       ├── ingredientes.py
@@ -72,7 +73,14 @@ Proyecto-Programacion-2-ORM/
 │       └── graficos.py
 ├── database.py
 ├── models.py
+├── graficos.py             # Funciones de gráficos (ubicación de la pauta)
 ├── main.py
+├── UML.pdf                 # Diagrama de clases actualizado
+├── docs/
+│   ├── DOCUMENTACION.md    # Documentación detallada por módulo/función
+│   ├── PRESENTACION.md     # Propuesta de presentación
+│   ├── GUIA_DEFENSA.md     # Guía paso a paso para la demo en vivo
+│   └── generar_uml.py      # Generador del diagrama UML
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -93,7 +101,10 @@ para navegar entre los módulos:
 | Gráficos | Ventas diarias, semanales, mensuales y anuales; menús más vendidos e ingredientes más usados |
 
 Los gráficos se generan con Matplotlib y los datos se guardan en SQLite
-mediante SQLAlchemy.
+mediante SQLAlchemy. La navegación está numerada y cada panel muestra una
+descripción clara de su propósito. Además, hay un botón **Ayuda** en la
+cabecera y otro en la barra lateral; también se puede abrir con **F1**.
+La ventana de ayuda explica los pasos, las validaciones y los atajos.
 
 ## Guía rápida de uso
 
@@ -133,6 +144,14 @@ Integrante 4:
 3. Crear un Pull Request para integrar cambios.
 4. Probar las funcionalidades antes de subirlas.
 5. Coordinar cambios en los modelos ORM.
+
+## Entregables
+- Código fuente: este repositorio (rama `Dvasquez`).
+- Diagrama UML actualizado: `UML.pdf` (generado desde `models.py` y los CRUD con `python docs/generar_uml.py`).
+- Documentación detallada: `docs/DOCUMENTACION.md`.
+- Propuesta de presentación: `docs/PRESENTACION.md`.
+- Guía para la defensa: `docs/GUIA_DEFENSA.md`.
+- Enlace: https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
 
 ## Estado del proyecto
 - Base de datos: implementada.

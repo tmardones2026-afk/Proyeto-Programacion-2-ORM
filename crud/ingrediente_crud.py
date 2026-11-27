@@ -22,13 +22,16 @@ def crear_ingrediente(
     if cantidad < 0:
         raise ValueError("La cantidad no puede ser negativa.")
 
-    # Comprobar si ya existe un ingrediente
+    # Comprobar si ya existe un ingrediente con el mismo nombre y tipo
     existente = db.query(Ingrediente).filter(
-        Ingrediente.nombre.ilike(nombre)
+        Ingrediente.nombre.ilike(nombre),
+        Ingrediente.tipo.ilike(tipo)
     ).first()
 
     if existente:
-        raise ValueError("Ya existe un ingrediente con ese nombre.")
+        raise ValueError(
+            "Ya existe un ingrediente con ese nombre y tipo."
+        )
 
     # Crear el ingrediente
     ingrediente = Ingrediente(
@@ -85,11 +88,14 @@ def actualizar_ingrediente(
 
     duplicado = db.query(Ingrediente).filter(
         Ingrediente.nombre.ilike(nombre),
+        Ingrediente.tipo.ilike(tipo),
         Ingrediente.id != ingrediente_id
     ).first()
 
     if duplicado:
-        raise ValueError("Ya existe otro ingrediente con ese nombre.")
+        raise ValueError(
+            "Ya existe otro ingrediente con ese nombre y tipo."
+        )
 
     ingrediente.nombre = nombre
     ingrediente.tipo = tipo
