@@ -205,10 +205,12 @@ class PanelGraficos(ctk.CTkFrame):
                 horizontal = False
                 color = INFO
                 es_pastel = True
+                etiqueta_x = "Unidades vendidas"
             else:
                 etiquetas, valores = ingredientes_mas_usados(db)
                 horizontal = True
                 color = EXITO
+                etiqueta_x = "Cantidad utilizada (según unidad)"
 
         self.figura.clear()
         self.figura.patch.set_facecolor(SUPERFICIE)
@@ -274,7 +276,7 @@ class PanelGraficos(ctk.CTkFrame):
                 etiquetas, valores, color=color, height=0.6
             )
             ejes.set_xlabel(
-                "Cantidad", color=TEXTO_SUAVE, fontsize=10
+                etiqueta_x, color=TEXTO_SUAVE, fontsize=10
             )
             ejes.set_xlim(0, max(valores) * 1.18)
             ejes.xaxis.set_major_formatter(
