@@ -72,7 +72,13 @@ Proyecto-Programacion-2-ORM/
 │       └── graficos.py
 ├── database.py
 ├── models.py
+├── graficos.py             # Funciones de gráficos (ubicación de la pauta)
 ├── main.py
+├── UML.pdf                 # Diagrama de clases actualizado
+├── docs/
+│   ├── DOCUMENTACION.md    # Documentación detallada por módulo/función
+│   ├── PRESENTACION.md     # Propuesta de presentación
+│   └── generar_uml.py      # Generador del diagrama UML
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -133,6 +139,13 @@ Integrante 4:
 3. Crear un Pull Request para integrar cambios.
 4. Probar las funcionalidades antes de subirlas.
 5. Coordinar cambios en los modelos ORM.
+
+## Entregables
+- Código fuente: este repositorio (rama `Dvasquez`).
+- Diagrama UML actualizado: `UML.pdf` (generado con `python docs/generar_uml.py`).
+- Documentación detallada: `docs/DOCUMENTACION.md`.
+- Propuesta de presentación: `docs/PRESENTACION.md`.
+- Enlace: https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
 
 ## Estado del proyecto
 - Base de datos: implementada.

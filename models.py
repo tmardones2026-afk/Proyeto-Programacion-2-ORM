@@ -18,6 +18,10 @@ class Cliente(Base):
     nombre = Column(String(100), nullable=False)
     correo = Column(String(150), unique=True, nullable=False)
 
+    __table_args__ = (
+        UniqueConstraint("nombre", name="uq_cliente_nombre"),
+    )
+
     pedidos = relationship("Pedido", back_populates="cliente")
 
 
@@ -26,10 +30,18 @@ class Ingrediente(Base):
     __tablename__ = "ingredientes"
 
     id = Column(Integer, primary_key=True, index=True)
-    nombre = Column(String(100), unique=True, nullable=False)
+    nombre = Column(String(100), nullable=False)
     tipo = Column(String(50), nullable=False)
     cantidad = Column(Float, nullable=False)
     unidad_medida = Column(String(30), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("nombre", name="uq_ingrediente_nombre"),
+        UniqueConstraint(
+            "nombre", "tipo",
+            name="uq_ingrediente_nombre_tipo"
+        ),
+    )
 
     menus = relationship(
         "MenuIngrediente",

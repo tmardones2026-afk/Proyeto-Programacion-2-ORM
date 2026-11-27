@@ -197,6 +197,21 @@ class PanelClientes(ctk.CTkFrame):
 
         try:
             with SessionLocal() as db:
+                nombre_normalizado = nombre.strip().lower()
+                duplicado = next(
+                    (
+                        item for item in listar_clientes(db)
+                        if item.nombre.strip().lower() == nombre_normalizado
+                        and item.id != self.id_actual
+                    ),
+                    None
+                )
+
+                if duplicado is not None:
+                    raise ValueError(
+                        "Ya existe un cliente con ese nombre."
+                    )
+
                 if self.id_actual is None:
                     crear_cliente(db, nombre, correo)
                     mensaje = "Cliente creado correctamente."
