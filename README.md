@@ -79,6 +79,7 @@ Proyecto-Programacion-2-ORM/
 ├── docs/
 │   ├── DOCUMENTACION.md    # Documentación detallada por módulo/función
 │   ├── PRESENTACION.md     # Propuesta de presentación
+│   ├── GUIA_DEFENSA.md     # Guía paso a paso para la demo en vivo
 │   └── generar_uml.py      # Generador del diagrama UML
 ├── requirements.txt
 ├── .gitignore
@@ -149,6 +150,7 @@ Integrante 4:
 - Diagrama UML actualizado: `UML.pdf` (versión final del equipo; el generador de referencia está en `docs/generar_uml.py`).
 - Documentación detallada: `docs/DOCUMENTACION.md`.
 - Propuesta de presentación: `docs/PRESENTACION.md`.
+- Guía para la defensa: `docs/GUIA_DEFENSA.md`.
 - Enlace: https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
 
 ## Estado del proyecto

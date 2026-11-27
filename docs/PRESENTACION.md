@@ -2,6 +2,8 @@
 
 Formato sugerido: 10 diapositivas, una boilerplate al inicio y demo en vivo al final.
 
+Para el paso a paso de la demostración (datos, clics y mensajes esperados), usa `docs/GUIA_DEFENSA.md`.
+
 ## Diapositiva 1 — Portada
 - Título: **Sistema de Gestión de Restaurante con ORM**.
 - Integrantes: Diego Vásquez, Tomás Mardones, Benjamín Arrué y Paula Pastén.
