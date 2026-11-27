@@ -16,7 +16,7 @@ Para el paso a paso de la demostración (datos, clics y mensajes esperados), usa
 - Objetivo: centralizar la operación en una interfaz gráfica.
 
 ## Diapositiva 3 — Diagrama de clases
-- Mostrar el PDF final `UML.pdf` revisado por el equipo.
+- Mostrar el PDF `UML.pdf`, generado desde los modelos y los CRUD para que no quede desactualizado.
 - Explicar las seis clases y las relaciones:
   - Cliente 1 — N Pedido.
   - Pedido 1 — N DetallePedido.

@@ -68,10 +68,10 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 
 ### `crud/cliente_crud.py`
 - `validar_correo(correo)`: valida formato con expresión regular.
-- `crear_cliente(db, nombre, correo)`: normaliza y rechaza correos duplicados.
+- `crear_cliente(db, nombre, correo)`: normaliza y rechaza nombres y correos duplicados.
 - `listar_clientes(db)`: ordenados por nombre.
 - `buscar_cliente(db, id)`: lanza `ValueError` si no existe.
-- `actualizar_cliente(db, id, nombre, correo)`: evita correos repetidos en otros clientes.
+- `actualizar_cliente(db, id, nombre, correo)`: evita nombres y correos repetidos en otros clientes.
 - `eliminar_cliente(db, id)`: bloquea si tiene pedidos asociados.
 
 ### `crud/menu_crud.py`

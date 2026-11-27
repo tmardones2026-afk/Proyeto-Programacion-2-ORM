@@ -147,7 +147,7 @@ Integrante 4:
 
 ## Entregables
 - Código fuente: este repositorio (rama `Dvasquez`).
-- Diagrama UML actualizado: `UML.pdf` (versión final del equipo; el generador de referencia está en `docs/generar_uml.py`).
+- Diagrama UML actualizado: `UML.pdf` (generado desde `models.py` y los CRUD con `python docs/generar_uml.py`).
 - Documentación detallada: `docs/DOCUMENTACION.md`.
 - Propuesta de presentación: `docs/PRESENTACION.md`.
 - Guía para la defensa: `docs/GUIA_DEFENSA.md`.
