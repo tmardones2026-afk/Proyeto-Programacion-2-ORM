@@ -109,11 +109,21 @@ class Tabla(ctk.CTkFrame):
             selectmode="browse"
         )
 
+        self._columnas = columnas
+        self._filas = []
+        self._ids = []
+        self._orden = {}
+
         for columna in columnas:
             clave, titulo, ancho = columna[0], columna[1], columna[2]
             ancla = columna[3] if len(columna) > 3 else "w"
 
-            self.tree.heading(clave, text=titulo, anchor=ancla)
+            self.tree.heading(
+                clave,
+                text=titulo,
+                anchor=ancla,
+                command=lambda c=clave: self._ordenar(c)
+            )
             self.tree.column(
                 clave,
                 width=ancho,
@@ -148,22 +158,94 @@ class Tabla(ctk.CTkFrame):
             self.al_doble_clic()
 
     def cargar(self, filas, ids=None):
+        self._filas = [tuple(fila) for fila in filas]
+        self._ids = (
+            [str(item) for item in ids]
+            if ids is not None
+            else [str(indice) for indice in range(len(filas))]
+        )
+        self._orden = {}
+        self._renderizar(self._filas, self._ids)
+        self._restablecer_encabezados()
+
+    def _renderizar(self, filas, ids):
         self.limpiar()
 
         for indice, fila in enumerate(filas):
-            if ids is not None:
-                iid = str(ids[indice])
-            else:
-                iid = str(indice)
-
             etiqueta = "par" if indice % 2 == 0 else "impar"
             self.tree.insert(
                 "",
                 "end",
-                iid=iid,
+                iid=ids[indice],
                 values=fila,
                 tags=(etiqueta,)
             )
+
+    def _restablecer_encabezados(self):
+        for columna in self._columnas:
+            clave, titulo = columna[0], columna[1]
+            ancla = columna[3] if len(columna) > 3 else "w"
+            self.tree.heading(clave, text=titulo, anchor=ancla)
+
+    def _ordenar(self, clave):
+        if not self._filas:
+            return
+
+        indice = next(
+            (i for i, columna in enumerate(self._columnas)
+             if columna[0] == clave),
+            None
+        )
+
+        if indice is None:
+            return
+
+        ascendente = self._orden.get(clave, True)
+        self._orden[clave] = not ascendente
+
+        pares = list(zip(self._filas, self._ids))
+        pares.sort(
+            key=lambda par: self._clave_orden(par[0][indice]),
+            reverse=not ascendente
+        )
+
+        self._filas = [par[0] for par in pares]
+        self._ids = [par[1] for par in pares]
+        self._renderizar(self._filas, self._ids)
+
+        for columna in self._columnas:
+            col_clave, titulo = columna[0], columna[1]
+            ancla = columna[3] if len(columna) > 3 else "w"
+            texto = titulo
+
+            if col_clave == clave:
+                texto += " ▲" if ascendente else " ▼"
+
+            self.tree.heading(col_clave, text=texto, anchor=ancla)
+
+    @staticmethod
+    def _clave_orden(valor):
+        texto = str(valor).strip()
+
+        for formato in ("%d/%m/%Y %H:%M", "%d/%m/%Y"):
+            try:
+                from datetime import datetime
+
+                return (0, datetime.strptime(texto, formato).timestamp(), "")
+            except ValueError:
+                continue
+
+        limpio = texto.replace("$", "").replace(" ", "")
+
+        if "," in limpio and "." in limpio:
+            limpio = limpio.replace(".", "").replace(",", ".")
+        elif "." in limpio and "," not in limpio and limpio.count(".") > 1:
+            limpio = limpio.replace(".", "")
+
+        try:
+            return (1, float(limpio), "")
+        except ValueError:
+            return (2, 0.0, texto.lower())
 
     def limpiar(self):
         for item in self.tree.get_children():

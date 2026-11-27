@@ -469,6 +469,13 @@ class PanelCompra(ctk.CTkFrame):
                 parent=self.winfo_toplevel()
             )
             return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo registrar el pedido: {error}",
+                parent=self.winfo_toplevel()
+            )
+            return
 
         VentanaBoleta(self.winfo_toplevel(), texto)
 
