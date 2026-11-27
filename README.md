@@ -61,7 +61,8 @@ Proyecto-Programacion-2-ORM/
 │   ├── widgets/
 │   │   ├── tabla.py        # Tabla reutilizable (Treeview)
 │   │   ├── componentes.py  # Tarjetas, botones, campos y combos
-│   │   └── ventana_boleta.py # Ventana de boleta
+│   │   ├── ventana_boleta.py # Ventana de boleta
+│   │   └── ventana_ayuda.py  # Ayuda rápida (F1)
 │   └── paneles/
 │       ├── inicio.py
 │       ├── ingredientes.py
@@ -99,7 +100,10 @@ para navegar entre los módulos:
 | Gráficos | Ventas diarias, semanales, mensuales y anuales; menús más vendidos e ingredientes más usados |
 
 Los gráficos se generan con Matplotlib y los datos se guardan en SQLite
-mediante SQLAlchemy.
+mediante SQLAlchemy. La navegación está numerada y cada panel muestra una
+descripción clara de su propósito. Además, hay un botón **Ayuda** en la
+cabecera y otro en la barra lateral; también se puede abrir con **F1**.
+La ventana de ayuda explica los pasos, las validaciones y los atajos.
 
 ## Guía rápida de uso
 
@@ -142,7 +146,7 @@ Integrante 4:
 
 ## Entregables
 - Código fuente: este repositorio (rama `Dvasquez`).
-- Diagrama UML actualizado: `UML.pdf` (generado con `python docs/generar_uml.py`).
+- Diagrama UML actualizado: `UML.pdf` (versión final del equipo; el generador de referencia está en `docs/generar_uml.py`).
 - Documentación detallada: `docs/DOCUMENTACION.md`.
 - Propuesta de presentación: `docs/PRESENTACION.md`.
 - Enlace: https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git

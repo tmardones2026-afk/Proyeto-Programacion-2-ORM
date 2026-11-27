@@ -26,6 +26,7 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 | `gui/widgets/tabla.py` | Tabla reutilizable con ordenamiento por encabezado. |
 | `gui/widgets/componentes.py` | Tarjetas, botones, campos y combos reutilizables. |
 | `gui/widgets/ventana_boleta.py` | Ventana que muestra el texto de la boleta. |
+| `gui/widgets/ventana_ayuda.py` | Ventana de ayuda rápida con pasos y consejos (F1). |
 | `gui/paneles/*.py` | Los siete paneles de la interfaz. |
 
 ## 2. Modelos ORM (`models.py`)
@@ -74,7 +75,7 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 - `eliminar_cliente(db, id)`: bloquea si tiene pedidos asociados.
 
 ### `crud/menu_crud.py`
-- `crear_menu(db, nombre, descripcion, precio, ingredientes)`: `ingredientes` es una lista de dicts `{"ingrediente_id", "cantidad_requerida"}`.
+- `crear_menu(db, nombre, descripcion, precio, ingredientes)`: `ingredientes` es una lista de dicts `{"ingrediente_id", "cantidad_requerida"}` y debe contener al menos un elemento.
 - `listar_menus(db)`: carga menús con sus ingredientes.
 - `obtener_menu_por_id(db, id)`: menú con relaciones cargadas.
 - `actualizar_menu(db, id, nombre, descripcion, precio)`: datos básicos.
@@ -120,7 +121,24 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 - Clientes: nombre y correo únicos (validación en GUI y restricción en modelo).
 - Todas las operaciones de base de datos capturan `ValueError` y errores inesperados con `messagebox`.
 
-## 7. Ejecución
+## 7. Ayuda y navegación de la interfaz
+
+La ventana principal (`gui/app.py`) muestra los módulos numerados en la barra
+lateral y un subtítulo que explica qué se hace en cada panel. El orden sugerido
+es Ingredientes → Menús → Clientes → Compra → Pedidos → Gráficos.
+
+La ayuda rápida se abre desde tres lugares:
+
+- Botón **? Ayuda** en la cabecera.
+- Botón **Ver ayuda rápida** al pie de la barra lateral.
+- Tecla **F1**.
+
+`VentanaAyuda` es un `CTkToplevel` no modal: explica cada panel, las
+validaciones (campos vacíos, números negativos, duplicados) y el uso de las
+tablas ordenables. La aplicación mantiene una sola instancia de la ventana y
+la enfoca si ya estaba abierta.
+
+## 8. Ejecución
 
 ```bash
 python -m venv .venv

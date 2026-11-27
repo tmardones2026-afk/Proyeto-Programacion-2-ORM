@@ -24,15 +24,17 @@ from gui.tema import (
     fuente
 )
 from gui.utilidades import fecha_larga
+from gui.widgets.componentes import boton_secundario
+from gui.widgets.ventana_ayuda import VentanaAyuda
 
 PANELES = [
-    ("inicio", "Inicio", "Resumen general del restaurante"),
-    ("ingredientes", "Ingredientes", "Inventario y stock disponible"),
-    ("menus", "Menús", "Catálogo y recetas del restaurante"),
-    ("clientes", "Clientes", "Registro de clientes del restaurante"),
-    ("compra", "Compra", "Carrito, boleta y registro de pedidos"),
-    ("pedidos", "Pedidos", "Historial de pedidos realizados"),
-    ("graficos", "Gráficos", "Estadísticas y ventas del restaurante")
+    ("inicio", "Inicio", "Punto de partida: mira el resumen y elige qué hacer."),
+    ("ingredientes", "Ingredientes", "Paso 1: registra el inventario antes de crear menús."),
+    ("menus", "Menús", "Paso 2: arma tus platos con los ingredientes registrados."),
+    ("clientes", "Clientes", "Paso 3: agrega a quién se le venderá (nombre y correo únicos)."),
+    ("compra", "Compra", "Paso 4: elige cliente y menús, guarda el pedido e imprime la boleta."),
+    ("pedidos", "Pedidos", "Consulta, filtra y ordena el historial de ventas."),
+    ("graficos", "Gráficos", "Analiza ventas, platos favoritos e ingredientes más usados.")
 ]
 
 
@@ -48,6 +50,9 @@ class Aplicacion(ctk.CTk):
         self.botones = {}
         self.paneles = {}
         self._despues_notificacion = None
+        self._ventana_ayuda = None
+
+        self.bind("<F1>", lambda _evento: self.mostrar_ayuda())
 
         self._construir()
         self.mostrar_panel("inicio")
@@ -94,7 +99,16 @@ class Aplicacion(ctk.CTk):
             text=fecha_larga(),
             font=fuente(11),
             text_color=TEXTO_SUAVE
-        ).grid(row=0, column=1, rowspan=2, sticky="e")
+        ).grid(row=0, column=1, rowspan=2, sticky="e", padx=(0, 14))
+
+        boton_secundario(
+            cabecera,
+            "?  Ayuda",
+            self.mostrar_ayuda,
+            height=32,
+            width=96,
+            font=fuente(11, True)
+        ).grid(row=0, column=2, rowspan=2, sticky="e")
 
         self.contenido = ctk.CTkFrame(
             principal,
@@ -125,7 +139,7 @@ class Aplicacion(ctk.CTk):
 
         ctk.CTkLabel(
             barra_estado,
-            text="SQLite · restaurante.db",
+            text="F1: ayuda  ·  SQLite: restaurante.db",
             font=fuente(10),
             text_color=TEXTO_SUAVE
         ).pack(side="right", padx=26)
@@ -183,10 +197,10 @@ class Aplicacion(ctk.CTk):
             text_color=TEXTO_SUAVE
         ).pack(anchor="w", padx=22, pady=(0, 6))
 
-        for clave, titulo, _ in PANELES:
+        for numero, (clave, titulo, _) in enumerate(PANELES, start=1):
             boton = ctk.CTkButton(
                 lateral,
-                text=titulo,
+                text=f"{numero:02d}   {titulo}",
                 anchor="w",
                 height=42,
                 corner_radius=10,
@@ -201,6 +215,14 @@ class Aplicacion(ctk.CTk):
 
         pie = ctk.CTkFrame(lateral, fg_color="transparent")
         pie.pack(side="bottom", fill="x", padx=18, pady=16)
+
+        boton_secundario(
+            pie,
+            "Ver ayuda rápida",
+            self.mostrar_ayuda,
+            height=32,
+            font=fuente(11)
+        ).pack(fill="x", pady=(0, 12))
 
         ctk.CTkLabel(
             pie,
@@ -269,6 +291,15 @@ class Aplicacion(ctk.CTk):
                     text_color=TEXTO_SUAVE,
                     font=fuente(13)
                 )
+
+    def mostrar_ayuda(self):
+        """Abre (o enfoca) la ventana de ayuda rápida."""
+        if self._ventana_ayuda is None or not self._ventana_ayuda.winfo_exists():
+            self._ventana_ayuda = VentanaAyuda(self)
+        else:
+            self._ventana_ayuda.focus_force()
+
+        self.notificar("Ayuda abierta. Presiona F1 para volver a verla.", "info")
 
     def notificar(self, mensaje, tipo="ok"):
         colores = {
