@@ -50,6 +50,15 @@ def generar_boleta(db, pedido_id):
             f" = ${subtotal:,.0f}"
         )
 
+
+# Verificar que el total coincida con los detalles
+    if abs(total_calculado - pedido.total) > 0.01:
+        raise ValueError(
+            "El total del pedido no coincide "
+            "con la suma de sus detalles."
+        )
+
+
     # 5. Agregar el total
     lineas.extend([
         "--------------------------------",

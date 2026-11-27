@@ -106,6 +106,12 @@ def actualizar_cliente(
 def eliminar_cliente(db: Session, cliente_id: int):
 
     cliente = buscar_cliente(db, cliente_id)
+    
+    if cliente.pedidos:
+        raise ValueError(
+            "No se puede eliminar el cliente "
+            "porque tiene pedidos asociados."
+        )
 
     try:
         db.delete(cliente)
