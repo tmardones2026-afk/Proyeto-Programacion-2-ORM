@@ -193,6 +193,14 @@ class PanelPedidos(ctk.CTkFrame):
             )
             self.refrescar()
             return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo generar la boleta: {error}",
+                parent=self.winfo_toplevel()
+            )
+            self.refrescar()
+            return
 
         VentanaBoleta(self.winfo_toplevel(), texto, copia=True)
 
@@ -224,6 +232,13 @@ class PanelPedidos(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo eliminar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo eliminar el pedido: {error}",
                 parent=self.winfo_toplevel()
             )
             return

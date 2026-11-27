@@ -375,12 +375,28 @@ class PanelMenus(ctk.CTkFrame):
         nombre = self.entrada_nombre.get()
         descripcion = self.entrada_descripcion.get("1.0", "end").strip()
 
+        if not nombre.strip() or not descripcion:
+            messagebox.showerror(
+                "Datos incompletos",
+                "El nombre y la descripción del menú son obligatorios.",
+                parent=self.winfo_toplevel()
+            )
+            return
+
         try:
             precio = parse_numero(self.entrada_precio.get())
         except ValueError as error:
             messagebox.showerror(
                 "Precio inválido",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+
+        if precio <= 0:
+            messagebox.showerror(
+                "Precio inválido",
+                "El precio debe ser mayor que cero.",
                 parent=self.winfo_toplevel()
             )
             return
@@ -423,6 +439,13 @@ class PanelMenus(ctk.CTkFrame):
                 parent=self.winfo_toplevel()
             )
             return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo guardar el menú: {error}",
+                parent=self.winfo_toplevel()
+            )
+            return
 
         self.app.notificar(mensaje)
         self.nuevo()
@@ -448,6 +471,13 @@ class PanelMenus(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo eliminar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo eliminar el menú: {error}",
                 parent=self.winfo_toplevel()
             )
             return

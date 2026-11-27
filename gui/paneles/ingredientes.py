@@ -212,12 +212,28 @@ class PanelIngredientes(ctk.CTkFrame):
         tipo = self.combo_tipo.get()
         unidad = self.combo_unidad.get()
 
+        if not nombre.strip():
+            messagebox.showerror(
+                "Datos incompletos",
+                "El nombre del ingrediente es obligatorio.",
+                parent=self.winfo_toplevel()
+            )
+            return
+
         try:
             cantidad = parse_numero(self.entrada_cantidad.get())
         except ValueError as error:
             messagebox.showerror(
                 "Dato inválido",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+
+        if cantidad < 0:
+            messagebox.showerror(
+                "Cantidad inválida",
+                "La cantidad no puede ser negativa.",
                 parent=self.winfo_toplevel()
             )
             return
@@ -236,6 +252,13 @@ class PanelIngredientes(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo guardar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo guardar el ingrediente: {error}",
                 parent=self.winfo_toplevel()
             )
             return
@@ -264,6 +287,13 @@ class PanelIngredientes(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo eliminar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo eliminar el ingrediente: {error}",
                 parent=self.winfo_toplevel()
             )
             return
