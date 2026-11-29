@@ -13,6 +13,7 @@ def crear_pedido(
     total: float,
     cantidad_menus: int
 ):
+    """Registra un nuevo pedido asociado a un cliente existente."""
     # Comprobar que el cliente exista
     cliente = db.get(Cliente, cliente_id)
 
@@ -41,26 +42,21 @@ def crear_pedido(
 
     # Guardar en la base de datos
     db.add(pedido)
-
-    try:
-        db.commit()
-        db.refresh(pedido)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo guardar el pedido.")
+    confirmar_cambios(db, pedido, "No se pudo guardar el pedido.")
 
     return pedido
 
 
 # LISTAR PEDIDOS
 def listar_pedidos(db: Session):
+    """Lista todos los pedidos ordenados del más reciente al más antiguo."""
     return db.query(Pedido).order_by(
         Pedido.fecha_creacion.desc()
     ).all()
 
 
 def listar_pedidos_por_cliente(db: Session, cliente_id: int):
-
+    """Lista los pedidos asociados a un cliente específico."""
     # Comprobar que el cliente exista
     cliente = db.get(Cliente, cliente_id)
 
@@ -80,6 +76,7 @@ def listar_pedidos_por_cliente(db: Session, cliente_id: int):
 
 # BUSCAR PEDIDO (r)
 def buscar_pedido(db: Session, pedido_id: int):
+    """Busca un pedido por ID o lanza ValueError si no existe."""
     pedido = db.get(Pedido, pedido_id)
 
     if pedido is None:
@@ -97,6 +94,7 @@ def actualizar_pedido(
     total: float | None = None,
     cantidad_menus: int | None = None
 ):
+    """Actualiza cliente y descripción (y montos si el pedido no tiene detalles)."""
     # Buscar el pedido que queremos modificar
     pedido = buscar_pedido(db, pedido_id)
 
@@ -137,35 +135,19 @@ def actualizar_pedido(
     pedido.descripcion = descripcion
 
     # Guardamos en la base de datos
-    try:
-        db.commit()
-        db.refresh(pedido)
-
-    except IntegrityError:
-        db.rollback()
-        raise ValueError(
-            "No se pudo actualizar el pedido."
-        )
+    confirmar_cambios(db, pedido, "No se pudo actualizar el pedido.")
 
     return pedido
 
 
 # ELIMINAR PEDIDO (d)
 def eliminar_pedido(db: Session, pedido_id: int):
-
+    """Elimina un pedido junto con sus detalles en cascada."""
     # Buscar el pedido. La relación detalles usa cascade, por lo que
     # también se eliminan sus líneas de compra.
     pedido = buscar_pedido(db, pedido_id)
 
-    # Intentar eliminarlo
-    try:
-        db.delete(pedido)
-        db.commit()
-
-    except IntegrityError:
-        db.rollback()
-        raise ValueError(
-            "No se pudo eliminar el pedido."
-        )
+    db.delete(pedido)
+    confirmar_cambios(db, mensaje_error="No se pudo eliminar el pedido.")
 
     return True

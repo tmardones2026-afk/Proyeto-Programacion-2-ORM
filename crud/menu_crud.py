@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy.exc import IntegrityError
+
+from database import confirmar_cambios
 from models import Menu, MenuIngrediente, Ingrediente
 
 
@@ -98,13 +99,9 @@ def crear_menu(
         )
 
     db.add(menu)
-
-    try:
-        db.commit()
-        db.refresh(menu)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo crear el menú por un error de integridad.")
+    confirmar_cambios(
+        db, menu, "No se pudo crear el menú por un error de integridad."
+    )
 
     return menu
 
@@ -163,12 +160,7 @@ def actualizar_menu(
     menu.descripcion = descripcion_limpia
     menu.precio = precio_valido
 
-    try:
-        db.commit()
-        db.refresh(menu)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo actualizar el menú.")
+    confirmar_cambios(db, menu, "No se pudo actualizar el menú.")
 
     return menu
 
@@ -195,12 +187,9 @@ def reemplazar_ingredientes_menu(
             )
         )
 
-    try:
-        db.commit()
-        db.refresh(menu)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudieron actualizar los ingredientes del menú.")
+    confirmar_cambios(
+        db, menu, "No se pudieron actualizar los ingredientes del menú."
+    )
 
     return menu
 
@@ -243,12 +232,9 @@ def agregar_o_actualizar_ingrediente_menu(
         )
         db.add(relacion)
 
-    try:
-        db.commit()
-        db.refresh(menu)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo guardar el ingrediente en el menú.")
+    confirmar_cambios(
+        db, menu, "No se pudo guardar el ingrediente en el menú."
+    )
 
     return menu
 
@@ -269,13 +255,10 @@ def quitar_ingrediente_menu(db: Session, menu_id: int, ingrediente_id: int):
     if relacion is None:
         raise ValueError("Ese ingrediente no está asociado al menú.")
 
-    try:
-        db.delete(relacion)
-        db.commit()
-        db.refresh(menu)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo quitar el ingrediente del menú.")
+    db.delete(relacion)
+    confirmar_cambios(
+        db, menu, "No se pudo quitar el ingrediente del menú."
+    )
 
     return menu
 
@@ -287,16 +270,15 @@ def eliminar_menu(db: Session, menu_id: int):
     """
     menu = obtener_menu_por_id(db, menu_id)
 
-    try:
-        for rel in list(menu.ingredientes):
-            db.delete(rel)
-        db.delete(menu)
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise ValueError(
+    for rel in list(menu.ingredientes):
+        db.delete(rel)
+    db.delete(menu)
+    confirmar_cambios(
+        db,
+        mensaje_error=(
             "No se puede eliminar el menú porque está asociado a pedidos."
         )
+    )
 
     return True
 

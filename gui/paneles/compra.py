@@ -300,6 +300,21 @@ class PanelCompra(ctk.CTkFrame):
             self.lbl_precio.configure(text="Precio: —")
             self.btn_agregar.configure(state="disabled")
 
+        menus_vigentes = {
+            menu_id: (nombre, precio)
+            for menu_id, nombre, precio in datos_menus
+        }
+        self.carrito = [
+            {
+                "id": item["id"],
+                "nombre": menus_vigentes[item["id"]][0],
+                "precio": menus_vigentes[item["id"]][1],
+                "cantidad": item["cantidad"]
+            }
+            for item in self.carrito
+            if item["id"] in menus_vigentes
+        ]
+
         self._refrescar_carrito()
 
     def _cambiar_menu(self, texto=None):
@@ -326,7 +341,7 @@ class PanelCompra(ctk.CTkFrame):
             return
 
         try:
-            cantidad = int(parse_numero(self.entrada_cantidad.get()))
+            cantidad_num = parse_numero(self.entrada_cantidad.get())
         except ValueError as error:
             messagebox.showerror(
                 "Cantidad inválida",
@@ -335,13 +350,15 @@ class PanelCompra(ctk.CTkFrame):
             )
             return
 
-        if cantidad <= 0:
+        if cantidad_num != int(cantidad_num) or cantidad_num <= 0:
             messagebox.showerror(
                 "Cantidad inválida",
-                "La cantidad debe ser mayor que cero.",
+                "La cantidad debe ser un número entero mayor que cero.",
                 parent=self.winfo_toplevel()
             )
             return
+
+        cantidad = int(cantidad_num)
 
         for item in self.carrito:
             if item["id"] == datos["id"]:

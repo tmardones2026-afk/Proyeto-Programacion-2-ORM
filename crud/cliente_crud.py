@@ -8,6 +8,7 @@ from models import Cliente
 
 
 def validar_correo(correo):
+    """Valida el formato básico de un correo electrónico."""
     patron = r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$"
 
     if not re.match(patron, correo):
@@ -15,7 +16,7 @@ def validar_correo(correo):
 
 
 def crear_cliente(db: Session, nombre: str, correo: str):
-
+    """Registra un nuevo cliente validando nombre y correo único."""
     nombre = nombre.strip()
     correo = correo.strip().lower()
 
@@ -37,26 +38,20 @@ def crear_cliente(db: Session, nombre: str, correo: str):
     )
 
     db.add(cliente)
-
-    try:
-        db.commit()
-        db.refresh(cliente)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo guardar el cliente.")
+    confirmar_cambios(db, cliente, "No se pudo guardar el cliente.")
 
     return cliente
 
 
 def listar_clientes(db: Session):
-
+    """Retorna todos los clientes ordenados alfabéticamente por nombre."""
     return db.query(Cliente).order_by(
         Cliente.nombre
     ).all()
 
 
 def buscar_cliente(db: Session, cliente_id: int):
-
+    """Busca un cliente por ID o lanza ValueError si no existe."""
     cliente = db.get(Cliente, cliente_id)
 
     if cliente is None:
@@ -71,7 +66,7 @@ def actualizar_cliente(
     nombre: str,
     correo: str
 ):
-
+    """Actualiza el nombre y el correo único de un cliente existente."""
     cliente = buscar_cliente(db, cliente_id)
 
     nombre = nombre.strip()
@@ -93,33 +88,27 @@ def actualizar_cliente(
     cliente.nombre = nombre
     cliente.correo = correo
 
-    try:
-        db.commit()
-        db.refresh(cliente)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo actualizar el cliente.")
+    confirmar_cambios(db, cliente, "No se pudo actualizar el cliente.")
 
     return cliente
 
 
 def eliminar_cliente(db: Session, cliente_id: int):
-
+    """Elimina un cliente si no tiene pedidos asociados."""
     cliente = buscar_cliente(db, cliente_id)
-    
+
     if cliente.pedidos:
         raise ValueError(
             "No se puede eliminar el cliente "
             "porque tiene pedidos asociados."
         )
 
-    try:
-        db.delete(cliente)
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise ValueError(
+    db.delete(cliente)
+    confirmar_cambios(
+        db,
+        mensaje_error=(
             "No se puede eliminar el cliente porque tiene pedidos asociados."
         )
+    )
 
     return True
