@@ -41,29 +41,27 @@ python seed.py
 ### 8. Ejecutar la interfaz gráfica
 python app.py
 
-## Estructura del proyecto
-
-Proyecto-Programacion-2-ORM/
-├── app.py                  # Punto de entrada de la interfaz gráfica
-├── seed.py                 # Datos de ejemplo para probar/demostrar
-├── compra.py               # Carrito y confirmación de compra (equipo)
-├── boleta.py               # Generación de boleta en texto (equipo)
+##Proyecto-Programacion-2-ORM/
+├── app.py                        # Punto de entrada de la interfaz gráfica
+├── seed.py                       # Datos de ejemplo para probar/demostrar
+├── compra.py                     # Carrito y confirmación de compra (equipo)
+├── boleta.py                     # Generación de boleta en texto (equipo)
 ├── crud/
 │   ├── ingrediente_crud.py
-│   ├── cliente_crud.py     # CRUD de clientes (rama PPasten)
-│   ├── menu_crud.py        # CRUD de menús (rama BArrué)
-│   ├── pedido_crud.py      # CRUD de pedidos (rama PPasten)
-│   └── estadistica_crud.py # Consultas y estadísticas para la GUI
+│   ├── cliente_crud.py           # CRUD de clientes (rama PPasten)
+│   ├── menu_crud.py              # CRUD de menús (rama BArrué)
+│   ├── pedido_crud.py            # CRUD de pedidos (rama PPasten)
+│   └── estadistica_crud.py       # Consultas y estadísticas para la GUI
 ├── gui/
-│   ├── app.py              # Ventana principal y navegación
-│   ├── tema.py             # Colores y tipografías
-│   ├── utilidades.py       # Formatos de moneda, fecha y números
+│   ├── app.py                    # Ventana principal y navegación
+│   ├── tema.py                   # Colores y tipografías
+│   ├── utilidades.py             # Formatos de moneda, fecha y números
 │   ├── widgets/
-│   │   ├── tabla.py        # Tabla reutilizable (Treeview)
-│   │   ├── componentes.py  # Tarjetas, botones, campos y combos
-│   │   ├── ventana_boleta.py # Ventana de boleta
-│   │   ├── ventana_pedido.py # Edición de cliente/descripción de un pedido
-│   │   └── ventana_ayuda.py  # Ayuda rápida (F1)
+│   │   ├── tabla.py              # Tabla reutilizable (Treeview)
+│   │   ├── componentes.py        # Tarjetas, botones, campos y combos
+│   │   ├── ventana_boleta.py     # Ventana de boleta
+│   │   ├── ventana_pedido.py     # Edición de cliente/descripción de un pedido
+│   │   └── ventana_ayuda.py      # Ayuda rápida (F1)
 │   └── paneles/
 │       ├── inicio.py
 │       ├── ingredientes.py
@@ -74,18 +72,17 @@ Proyecto-Programacion-2-ORM/
 │       └── graficos.py
 ├── database.py
 ├── models.py
-├── graficos.py             # Funciones de gráficos (ubicación de la pauta)
+├── graficos.py                   # Funciones de gráficos (ubicación de la pauta)
 ├── main.py
-├── UML.pdf                 # Diagrama de clases actualizado
+├── UML.pdf                       # Diagrama de clases actualizado
 ├── docs/
-│   ├── DOCUMENTACION.md    # Documentación detallada por módulo/función
-│   ├── PRESENTACION.md     # Propuesta de presentación
-│   ├── GUIA_DEFENSA.md     # Guía paso a paso para la demo en vivo
-│   └── generar_uml.py      # Generador del diagrama UML
+│   ├── DOCUMENTACION.md          # Documentación detallada por módulo/función
+│   ├── PRESENTACION.md           # Propuesta de presentación
+│   ├── GUIA_DEFENSA.md           # Guía paso a paso para la demo en vivo
+│   └── generar_uml.py            # Generador del diagrama UML
 ├── requirements.txt
 ├── .gitignore
 └── README.md
-
 ## Interfaz gráfica
 
 La aplicación se abre con `python app.py` y cuenta con una barra lateral
