@@ -1,5 +1,6 @@
 
-from database import SessionLocal
+from database import Base
+from database_pruebas import engine_pruebas, SessionPruebas
 from models import Ingrediente, Menu, MenuIngrediente
 from crud.ingrediente_crud import (
     crear_ingrediente,
@@ -8,7 +9,8 @@ from crud.ingrediente_crud import (
     listar_ingredientes
 )
 
-db = SessionLocal()
+Base.metadata.create_all(bind=engine_pruebas)
+db = SessionPruebas()
 
 
 def ejecutar_prueba(nombre, funcion):

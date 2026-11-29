@@ -1,8 +1,14 @@
 
+from pathlib import Path
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_URL = "sqlite:///./restaurante.db"
+# La base de datos vive junto al código, sin depender del directorio
+# desde el que se ejecute la aplicación.
+RUTA_BASE = Path(__file__).resolve().parent
+RUTA_DB = RUTA_BASE / "restaurante.db"
+DATABASE_URL = f"sqlite:///{RUTA_DB.as_posix()}"
 
 engine = create_engine(
     DATABASE_URL,
