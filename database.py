@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # La base de datos vive junto al código, sin depender del directorio
