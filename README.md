@@ -138,21 +138,21 @@ un par de registros en vivo.
 
 ## Distribución del equipo
 
-Integrante 1 - Líder:
+Integrante 1 - Líder: Tomás Mardones
 - Base de datos y modelos ORM.
 - CRUD de ingredientes.
 - Validaciones e integración.
 
-Integrante 2:
+Integrante 2: Paula Pasten
 - CRUD de clientes.
 - Gestión de pedidos y compras.
 - Generación de boletas.
 
-Integrante 3:
+Integrante 3: Diego Vasquez
 - Interfaz gráfica con CustomTkinter.
 - Formularios, tablas y navegación.
 
-Integrante 4:
+Integrante 4: Benjamin Arrue
 - CRUD de menús.
 - Estadísticas y gráficos con Matplotlib.
 
