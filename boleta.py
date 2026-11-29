@@ -26,7 +26,7 @@ def generar_boleta(db, pedido_id):
         "================================",
         f"Pedido N°: {pedido.id}",
         f"Cliente: {cliente.nombre}",
-        f"Fecha (UTC): {fecha}",
+        f"Fecha: {fecha}",
         "--------------------------------",
         "PRODUCTOS:",
         ""

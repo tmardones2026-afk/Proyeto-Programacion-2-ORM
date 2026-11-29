@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import (
     Column, Integer, String, Float,
@@ -18,10 +18,6 @@ class Cliente(Base):
     nombre = Column(String(100), nullable=False)
     correo = Column(String(150), unique=True, nullable=False)
 
-    __table_args__ = (
-        UniqueConstraint("nombre", name="uq_cliente_nombre"),
-    )
-
     pedidos = relationship("Pedido", back_populates="cliente")
 
 
@@ -37,10 +33,6 @@ class Ingrediente(Base):
 
     __table_args__ = (
         UniqueConstraint("nombre", name="uq_ingrediente_nombre"),
-        UniqueConstraint(
-            "nombre", "tipo",
-            name="uq_ingrediente_nombre_tipo"
-        ),
     )
 
     menus = relationship(
@@ -108,7 +100,7 @@ class Pedido(Base):
     total = Column(Float, nullable=False)
     fecha_creacion = Column(
         DateTime,
-        default=lambda: datetime.now(timezone.utc),
+        default=datetime.now,
         nullable=False
     )
     cantidad_menus = Column(Integer, nullable=False)
@@ -116,7 +108,8 @@ class Pedido(Base):
     cliente = relationship("Cliente", back_populates="pedidos")
     detalles = relationship(
         "DetallePedido",
-        back_populates="pedido"
+        back_populates="pedido",
+        cascade="all, delete-orphan"
     )
 
 
