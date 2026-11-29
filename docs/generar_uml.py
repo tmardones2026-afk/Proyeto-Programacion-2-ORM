@@ -31,10 +31,10 @@ CLASES = [
         "x": 0.04, "y": 0.59, "w": 0.25, "h": 0.29,
         "atributos": [
             "+ id: int",
-            "+ nombre: str {unique}",
+            "+ nombre: str",
             "+ correo: str {unique}"
         ],
-        "notas": ["uq_cliente_nombre(nombre)"]
+        "notas": []
     },
     {
         "nombre": "Pedido",
@@ -72,8 +72,7 @@ CLASES = [
             "+ unidad_medida: str"
         ],
         "notas": [
-            "uq_ingrediente_nombre(nombre)",
-            "uq_ingrediente_nombre_tipo(nombre, tipo)"
+            "uq_ingrediente_nombre(nombre)"
         ]
     },
     {
@@ -103,7 +102,7 @@ CLASES = [
 # (origen, destino, multiplicidad junto a origen, multiplicidad junto a destino, tipo)
 RELACIONES = [
     ("Cliente", "Pedido", "1", "0..*", "asociación"),
-    ("Pedido", "DetallePedido", "1", "0..*", "asociación (sin cascade)"),
+    ("Pedido", "DetallePedido", "1", "0..*", "composición (cascade)"),
     ("Menu", "DetallePedido", "1", "0..*", "asociación"),
     ("Menu", "MenuIngrediente", "1", "0..*", "composición (cascade)"),
     ("Ingrediente", "MenuIngrediente", "1", "0..*", "asociación")
@@ -159,7 +158,7 @@ CRUD = [
             "listar_pedidos(db)",
             "listar_pedidos_por_cliente(db, cliente_id)",
             "buscar_pedido(db, pedido_id)",
-            "actualizar_pedido(db, pedido_id, cliente_id, descripcion, total, cantidad_menus)",
+            "actualizar_pedido(db, pedido_id, cliente_id, descripcion, total=None, cantidad_menus=None)",
             "eliminar_pedido(db, pedido_id)"
         ]
     ),
@@ -295,8 +294,8 @@ def _pagina_clases(pdf):
         0.5, 0.055,
         "Leyenda: 1 = exactamente uno · 0..* = cero o muchos · "
         "{FK} = clave foránea · {unique} = restricción única. "
-        "Pedido–DetallePedido es asociación: eliminar_pedido bloquea si hay detalles. "
-        "Menu–MenuIngrediente es composición: cascade='all, delete-orphan'.",
+        "Pedido–DetallePedido es composición: cascade='all, delete-orphan'. "
+        "Menu–MenuIngrediente también usa cascade.",
         ha="center", va="center", fontsize=7.2, color="#555555",
         wrap=True
     )

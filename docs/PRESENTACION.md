@@ -21,7 +21,7 @@ Para el paso a paso de la demostración (datos, clics y mensajes esperados), usa
   - Cliente 1 — N Pedido.
   - Pedido 1 — N DetallePedido.
   - Menu N — M Ingrediente (tabla `MenuIngrediente`).
-- Resaltar restricciones: correo único, nombre de ingrediente único, `(nombre, tipo)` único.
+- Resaltar restricciones: correo de cliente único y nombre de ingrediente único.
 
 ## Diapositiva 4 — Arquitectura general
 - Capas: modelos ORM → CRUD → servicios (`compra.py`, `boleta.py`, `estadistica_crud.py`) → GUI.
@@ -45,7 +45,7 @@ Para el paso a paso de la demostración (datos, clics y mensajes esperados), usa
 - `generar_boleta` produce el comprobante y se muestra en `VentanaBoleta`.
 
 ## Diapositiva 8 — Pedidos y gráficos
-- Historial filtrable por cliente y orders ordenables por encabezado.
+- Historial filtrable por cliente, pedidos ordenables por encabezado y edición de cliente/descripción.
 - Gráficos: ventas diarias/semanales/mensuales/anuales, menús más comprados (barras y pastel) e ingredientes más usados.
 
 ## Diapositiva 9 — Demostración en vivo (5-6 min)
@@ -54,7 +54,7 @@ Rutina sugerida (usar `seed.py` antes):
 2. Crear un menú asignando ingredientes y cantidades.
 3. Registrar un cliente con correo duplicado para mostrar la validación.
 4. Realizar una compra y mostrar la boleta.
-5. Abrir Pedidos, filtrar y ordenar por fecha.
+5. Abrir Pedidos, filtrar, ordenar por fecha y editar la descripción de un pedido.
 6. Abrir Gráficos y cambiar entre ventas, barras y pastel.
 
 ## Diapositiva 10 — Cierre y preguntas
