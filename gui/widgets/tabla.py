@@ -235,6 +235,21 @@ class Tabla(ctk.CTkFrame):
             except ValueError:
                 continue
 
+        # Los montos en CLP usan el punto como separador de miles.
+        # Sin esta rama, "$1.500" se interpretaría como 1,5.
+        if texto.startswith("$"):
+            limpio = (
+                texto.replace("$", "")
+                .replace(" ", "")
+                .replace(".", "")
+                .replace(",", ".")
+            )
+
+            try:
+                return (1, float(limpio), "")
+            except ValueError:
+                return (2, 0.0, texto.lower())
+
         limpio = texto.replace("$", "").replace(" ", "")
 
         if "," in limpio and "." in limpio:

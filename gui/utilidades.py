@@ -1,5 +1,6 @@
 """Funciones auxiliares de formato y conversión."""
 
+import re
 from datetime import datetime
 
 MESES = [
@@ -71,3 +72,25 @@ def parse_numero(texto):
         return float(texto)
     except ValueError:
         raise ValueError("El valor ingresado no es un número válido.")
+
+
+def parse_precio(texto):
+    """Convierte un precio en formato chileno a float.
+
+    Acepta "3500", "3.500", "$3.500" y "3.500,50". En CLP el punto
+    suele usarse como separador de miles, no como separador decimal.
+    """
+    texto = str(texto or "").strip().replace("$", "").replace(" ", "")
+
+    if not texto:
+        raise ValueError("Debes ingresar un precio.")
+
+    if "," in texto:
+        texto = texto.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", texto):
+        texto = texto.replace(".", "")
+
+    try:
+        return float(texto)
+    except ValueError:
+        raise ValueError("El precio ingresado no es un número válido.")

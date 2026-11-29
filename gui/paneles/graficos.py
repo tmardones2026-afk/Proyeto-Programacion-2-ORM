@@ -179,6 +179,7 @@ class PanelGraficos(ctk.CTkFrame):
 
         with SessionLocal() as db:
             es_pastel = False
+            etiqueta_x = "Cantidad"
 
             if tipo == "Ventas diarias":
                 etiquetas, valores = ventas_por_periodo(db, "diario")
@@ -200,6 +201,7 @@ class PanelGraficos(ctk.CTkFrame):
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = True
                 color = INFO
+                etiqueta_x = "Unidades vendidas"
             elif tipo == "Menús más comprados (pastel)":
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = False
