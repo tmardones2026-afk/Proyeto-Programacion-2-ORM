@@ -187,6 +187,14 @@ class PanelClientes(ctk.CTkFrame):
         nombre = self.entrada_nombre.get()
         correo = self.entrada_correo.get()
 
+        if not nombre.strip() or not correo.strip():
+            messagebox.showerror(
+                "Datos incompletos",
+                "El nombre y el correo son obligatorios.",
+                parent=self.winfo_toplevel()
+            )
+            return
+
         try:
             with SessionLocal() as db:
                 if self.id_actual is None:
@@ -201,6 +209,13 @@ class PanelClientes(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo guardar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo guardar el cliente: {error}",
                 parent=self.winfo_toplevel()
             )
             return
@@ -229,6 +244,13 @@ class PanelClientes(ctk.CTkFrame):
             messagebox.showerror(
                 "No se pudo eliminar",
                 str(error),
+                parent=self.winfo_toplevel()
+            )
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo eliminar el cliente: {error}",
                 parent=self.winfo_toplevel()
             )
             return

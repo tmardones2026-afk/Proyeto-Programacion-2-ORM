@@ -1,11 +1,14 @@
 
-from database import SessionLocal
+from database import Base
+from database_pruebas import engine_pruebas, SessionPruebas
+import models  # noqa: F401  (registra las tablas del ORM)
 from crud.ingrediente_crud import (
     crear_ingrediente,
     listar_ingredientes
 )
 
-db = SessionLocal()
+Base.metadata.create_all(bind=engine_pruebas)
+db = SessionPruebas()
 
 try:
     # Crear un ingrediente de prueba

@@ -26,7 +26,7 @@ def generar_boleta(db, pedido_id):
         "================================",
         f"Pedido N°: {pedido.id}",
         f"Cliente: {cliente.nombre}",
-        f"Fecha (UTC): {fecha}",
+        f"Fecha: {fecha}",
         "--------------------------------",
         "PRODUCTOS:",
         ""
@@ -49,6 +49,15 @@ def generar_boleta(db, pedido_id):
             f"  {cantidad} x ${precio:,.0f}"
             f" = ${subtotal:,.0f}"
         )
+
+
+# Verificar que el total coincida con los detalles
+    if abs(total_calculado - pedido.total) > 0.01:
+        raise ValueError(
+            "El total del pedido no coincide "
+            "con la suma de sus detalles."
+        )
+
 
     # 5. Agregar el total
     lineas.extend([

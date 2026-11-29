@@ -1,6 +1,6 @@
 
 from models import Cliente, Menu, Pedido, DetallePedido
-
+import math
 
 # Crear un carrito vacío
 def crear_carrito():
@@ -23,7 +23,12 @@ def agregar_al_carrito(db, carrito, menu_id, cantidad):
         )
 
     # Comprobar que el precio sea válido
-    if menu.precio is None or menu.precio < 0:
+    
+    if (
+        menu.precio is None
+        or not math.isfinite(menu.precio)
+        or menu.precio < 0
+    ):
         raise ValueError("El menú tiene un precio inválido.")
 
     # Agregar o aumentar la cantidad
@@ -92,8 +97,14 @@ def calcular_total(db, carrito):
         if type(cantidad) is not int or cantidad <= 0:
             raise ValueError("Cantidad inválida en el carrito.")
 
-        if menu.precio is None or menu.precio < 0:
+                
+        if (
+            menu.precio is None
+            or not math.isfinite(menu.precio)
+            or menu.precio < 0
+        ):
             raise ValueError("El menú tiene un precio inválido.")
+
 
         # Calcular subtotal
         subtotal = menu.precio * cantidad
@@ -136,8 +147,14 @@ def confirmar_compra(db, cliente_id, carrito):
         if type(cantidad) is not int or cantidad <= 0:
             raise ValueError("Cantidad inválida.")
 
-        if menu.precio is None or menu.precio < 0:
-            raise ValueError("Precio inválido.")
+        
+        if (
+            menu.precio is None
+            or not math.isfinite(menu.precio)
+            or menu.precio < 0
+        ):
+            raise ValueError("El menú tiene un precio inválido.")
+
 
         # Guardar el precio utilizado en la compra
         productos.append(

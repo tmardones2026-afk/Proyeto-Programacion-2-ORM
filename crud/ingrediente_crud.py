@@ -1,6 +1,7 @@
 
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
+
+from database import confirmar_cambios
 from models import Ingrediente
 
 
@@ -11,6 +12,7 @@ def crear_ingrediente(
     cantidad: float,
     unidad_medida: str
 ):
+    """Crea un ingrediente validando campos, cantidad >= 0 y nombre único."""
     # Validar los datos
     nombre = nombre.strip()
     tipo = tipo.strip()
@@ -22,13 +24,15 @@ def crear_ingrediente(
     if cantidad < 0:
         raise ValueError("La cantidad no puede ser negativa.")
 
-    # Comprobar si ya existe un ingrediente
+    # El nombre del ingrediente debe ser único
     existente = db.query(Ingrediente).filter(
         Ingrediente.nombre.ilike(nombre)
     ).first()
 
     if existente:
-        raise ValueError("Ya existe un ingrediente con ese nombre.")
+        raise ValueError(
+            "Ya existe un ingrediente con ese nombre."
+        )
 
     # Crear el ingrediente
     ingrediente = Ingrediente(
@@ -39,24 +43,24 @@ def crear_ingrediente(
     )
 
     db.add(ingrediente)
-
-    try:
-        db.commit()
-        db.refresh(ingrediente)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo guardar: ingrediente duplicado.")
+    confirmar_cambios(
+        db,
+        ingrediente,
+        "No se pudo guardar: ingrediente duplicado."
+    )
 
     return ingrediente
 
 
 def listar_ingredientes(db: Session):
+    """Retorna todos los ingredientes ordenados por nombre."""
     return db.query(Ingrediente).order_by(
         Ingrediente.nombre
     ).all()
 
 
 def obtener_ingrediente(db: Session, ingrediente_id: int):
+    """Retorna un ingrediente por su ID o None si no existe."""
     return db.get(Ingrediente, ingrediente_id)
 
 
@@ -68,6 +72,7 @@ def actualizar_ingrediente(
     cantidad: float,
     unidad_medida: str
 ):
+    """Actualiza los datos de un ingrediente evitando duplicados por nombre."""
     ingrediente = db.get(Ingrediente, ingrediente_id)
 
     if ingrediente is None:
@@ -89,37 +94,38 @@ def actualizar_ingrediente(
     ).first()
 
     if duplicado:
-        raise ValueError("Ya existe otro ingrediente con ese nombre.")
+        raise ValueError(
+            "Ya existe otro ingrediente con ese nombre."
+        )
 
     ingrediente.nombre = nombre
     ingrediente.tipo = tipo
     ingrediente.cantidad = cantidad
     ingrediente.unidad_medida = unidad_medida
 
-    try:
-        db.commit()
-        db.refresh(ingrediente)
-    except IntegrityError:
-        db.rollback()
-        raise ValueError("No se pudo actualizar el ingrediente.")
+    confirmar_cambios(
+        db,
+        ingrediente,
+        "No se pudo actualizar el ingrediente."
+    )
 
     return ingrediente
 
 
 def eliminar_ingrediente(db: Session, ingrediente_id: int):
+    """Elimina un ingrediente si no está asociado a ningún menú."""
     ingrediente = db.get(Ingrediente, ingrediente_id)
 
     if ingrediente is None:
         raise ValueError("El ingrediente no existe.")
 
-    try:
-        db.delete(ingrediente)
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise ValueError(
+    db.delete(ingrediente)
+    confirmar_cambios(
+        db,
+        mensaje_error=(
             "No se puede eliminar el ingrediente porque "
             "está relacionado con otros registros."
         )
+    )
 
     return True

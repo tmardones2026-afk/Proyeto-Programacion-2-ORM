@@ -8,6 +8,74 @@ gráficos. No reemplaza los CRUD originales.
 
 from datetime import date, datetime, timedelta
 
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload
+
+from crud.pedido_crud import eliminar_pedido
+from models import (
+    Cliente,
+    DetallePedido,
+    Ingrediente,
+    Menu,
+    MenuIngrediente,
+    Pedido
+)
+
+MESES_CORTOS = [
+    "ene", "feb", "mar", "abr", "may", "jun",
+    "jul", "ago", "sep", "oct", "nov", "dic"
+]
+
+
+# ---------------------------------------------------------------------
+# CONSULTAS PARA LAS TABLAS DE LA GUI
+# ---------------------------------------------------------------------
+
+def contar_pedidos_por_cliente(db: Session):
+    filas = (
+        db.query(Pedido.cliente_id, func.count(Pedido.id))
+        .group_by(Pedido.cliente_id)
+        .all()
+    )
+    return {cliente_id: total for cliente_id, total in filas}
+
+
+def listar_pedidos_detallados(db: Session, cliente_id=None):
+    consulta = (
+        db.query(Pedido)
+        .options(joinedload(Pedido.cliente))
+        .order_by(Pedido.fecha_creacion.desc())
+    )
+
+    if cliente_id is not None:
+        consulta = consulta.filter(Pedido.cliente_id == cliente_id)
+
+    return [
+        {
+            "id": pedido.id,
+            "cliente": pedido.cliente.nombre,
+            "correo": pedido.cliente.correo,
+            "descripcion": pedido.descripcion,
+            "fecha": pedido.fecha_creacion,
+            "total": pedido.total,
+            "cantidad_menus": pedido.cantidad_menus
+        }
+        for pedido in consulta.all()
+    ]
+
+
+def eliminar_pedido_completo(db: Session, pedido_id: int):
+    """Elimina un pedido junto con sus detalles.
+
+    Se mantiene como alias de compatibilidad: el CRUD de pedidos ya
+    elimina los detalles en cascada.
+    """
+    return eliminar_pedido(db, pedido_id)
+
+
+# ---------------------------------------------------------------------
+# ESTADÍSTICAS PARA LOS GRÁFICOS
+# ---------------------------------------------------------------------
 
 def _a_fecha_local(fecha):
     if fecha is None:
@@ -121,6 +189,24 @@ def ventas_por_periodo(db: Session, periodo: str = "diario"):
     raise ValueError("Periodo de ventas no válido.")
 
 
+def menus_mas_comprados(db: Session, limite: int = 8):
+    total = func.sum(DetallePedido.cantidad)
+    filas = (
+        db.query(Menu.nombre, total)
+        .join(DetallePedido, DetallePedido.menu_id == Menu.id)
+        .group_by(Menu.id)
+        .order_by(total.desc())
+        .limit(limite)
+        .all()
+    )
+    filas = list(reversed(filas))
+
+    return (
+        [fila[0] for fila in filas],
+        [int(fila[1] or 0) for fila in filas]
+    )
+
+
 def ingredientes_mas_usados(db: Session, limite: int = 8):
     uso = func.sum(
         DetallePedido.cantidad * MenuIngrediente.cantidad_requerida
@@ -149,3 +235,33 @@ def ingredientes_mas_usados(db: Session, limite: int = 8):
     valores = [float(fila[2] or 0) for fila in filas]
 
     return etiquetas, valores
+
+
+def resumen_general(db: Session):
+    total_ventas = db.query(
+        func.coalesce(func.sum(Pedido.total), 0.0)
+    ).scalar() or 0.0
+    total_pedidos = db.query(func.count(Pedido.id)).scalar() or 0
+
+    hoy = date.today()
+    pedidos_hoy = 0
+
+    for (fecha,) in db.query(Pedido.fecha_creacion).all():
+        dia = _a_fecha_local(fecha)
+
+        if dia is not None and dia == hoy:
+            pedidos_hoy += 1
+
+    ticket = (total_ventas / total_pedidos) if total_pedidos else 0.0
+
+    return {
+        "clientes": db.query(func.count(Cliente.id)).scalar() or 0,
+        "menus": db.query(func.count(Menu.id)).scalar() or 0,
+        "ingredientes": db.query(
+            func.count(Ingrediente.id)
+        ).scalar() or 0,
+        "pedidos": total_pedidos,
+        "ventas": float(total_ventas),
+        "ticket_promedio": float(ticket),
+        "pedidos_hoy": pedidos_hoy
+    }
