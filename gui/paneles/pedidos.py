@@ -10,10 +10,12 @@ from crud.estadistica_crud import (
     eliminar_pedido_completo,
     listar_pedidos_detallados
 )
+from crud.pedido_crud import buscar_pedido
 from database import SessionLocal
 from gui.tema import TEXTO_SUAVE, fuente
 from gui.utilidades import formato_clp, formato_fecha
 from gui.widgets.ventana_boleta import VentanaBoleta
+from gui.widgets.ventana_pedido import VentanaEditarPedido
 from gui.widgets.componentes import (
     boton_peligro,
     boton_primario,
@@ -75,6 +77,13 @@ class PanelPedidos(ctk.CTkFrame):
             self._ver_detalle,
             width=120
         ).pack(side="right")
+
+        boton_secundario(
+            barra,
+            "Editar",
+            self._editar,
+            width=100
+        ).pack(side="right", padx=8)
 
         self.tabla = Tabla(
             self,
@@ -170,6 +179,59 @@ class PanelPedidos(ctk.CTkFrame):
                 f"Total {formato_clp(total)}"
             )
         )
+
+    def _editar(self):
+        id_pedido = self.tabla.seleccion_id()
+
+        if id_pedido is None:
+            messagebox.showinfo(
+                "Selecciona un pedido",
+                "Elige un pedido de la tabla para editarlo.",
+                parent=self.winfo_toplevel()
+            )
+            return
+
+        try:
+            with SessionLocal() as db:
+                pedido = buscar_pedido(db, id_pedido)
+                datos = {
+                    "id": pedido.id,
+                    "cliente_id": pedido.cliente_id,
+                    "descripcion": pedido.descripcion,
+                    "total": pedido.total,
+                    "cantidad_menus": pedido.cantidad_menus,
+                    "fecha": pedido.fecha_creacion
+                }
+                clientes = [
+                    (cliente.id, cliente.nombre, cliente.correo)
+                    for cliente in listar_clientes(db)
+                ]
+        except ValueError as error:
+            messagebox.showerror(
+                "Pedido no encontrado",
+                str(error),
+                parent=self.winfo_toplevel()
+            )
+            self.refrescar()
+            return
+        except Exception as error:
+            messagebox.showerror(
+                "Error inesperado",
+                f"No se pudo cargar el pedido: {error}",
+                parent=self.winfo_toplevel()
+            )
+            return
+
+        VentanaEditarPedido(
+            self.winfo_toplevel(),
+            datos,
+            clientes,
+            lambda: self._pedido_actualizado(id_pedido)
+        )
+
+    def _pedido_actualizado(self, id_pedido):
+        self.app.notificar(f"Pedido #{id_pedido} actualizado.")
+        self.refrescar()
 
     def _ver_detalle(self):
         id_pedido = self.tabla.seleccion_id()

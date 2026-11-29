@@ -38,13 +38,13 @@ Checklist rápido:
 |---|---|---|
 | 0:00-0:30 | Panel **Inicio** | “Este es el tablero principal: clientes, menús, ingredientes, pedidos, ventas y stock bajo. Desde aquí también puedo ir a una compra nueva o a las estadísticas.” |
 | 0:30-1:30 | **Ingredientes** → `+ Nuevo ingrediente` | “Primero registramos el inventario. Cada ingrediente tiene nombre, tipo, cantidad y unidad de medida.” |
-| 1:30-2:00 | Repetir el mismo ingrediente | “Si repito el nombre y el tipo, el sistema lo rechaza. Así evitamos duplicados en el inventario.” |
+| 1:30-2:00 | Repetir el mismo ingrediente | “Si repito el nombre, el sistema lo rechaza. Así evitamos duplicados en el inventario.” |
 | 2:00-3:00 | **Menús** → `+ Nuevo menú` | “Luego armamos la receta: nombre, descripción, precio y al menos un ingrediente con su cantidad requerida.” |
-| 3:00-3:40 | **Clientes** → `+ Nuevo cliente` | “Registramos al cliente. El nombre y el correo deben ser únicos.” |
+| 3:00-3:40 | **Clientes** → `+ Nuevo cliente` | “Registramos al cliente. El correo debe ser único; el nombre puede repetirse.” |
 | 3:40-4:00 | Repetir el correo | “Si el correo ya existe, aparece un mensaje claro. No se guarda el registro.” |
 | 4:00-5:15 | **Compra** → seleccionar cliente y menú → `Agregar al carrito` → `Generar boleta y guardar pedido` | “Acá se concreta la venta: el pedido y sus detalles se guardan en una sola transacción y se genera la boleta.” |
 | 5:15-5:45 | Ventana **Boleta generada** → `Copiar texto` → `Cerrar` | “La boleta es un comprobante real con el detalle, cantidades, precios y total.” |
-| 5:45-6:30 | **Pedidos** → filtrar → `Ver boleta` | “El historial se puede filtrar y ordenar haciendo clic en los encabezados. Doble clic o ‘Ver boleta’ recupera el comprobante.” |
+| 5:45-6:30 | **Pedidos** → filtrar → `Ver boleta` / `Editar` | “El historial se puede filtrar y ordenar haciendo clic en los encabezados. Doble clic o ‘Ver boleta’ recupera el comprobante; ‘Editar’ permite cambiar el cliente o la descripción.” |
 | 6:30-7:15 | **Gráficos** → cambiar el desplegable | “Por último, las estadísticas: ventas por periodo, menús más comprados e ingredientes más usados.” |
 
 Si quieres cerrar antes, **no saltes** la compra, la boleta y los gráficos: son los requisitos más visibles de la pauta.
@@ -68,7 +68,7 @@ Botón: **Guardar ingrediente**.
 Mensaje esperado abajo a la izquierda: `Ingrediente creado correctamente.`
 
 Para probar el duplicado, vuelve a presionar **+ Nuevo ingrediente** y repite exactamente los mismos datos.
-Mensaje esperado: `Ya existe un ingrediente con ese nombre y tipo.`
+Mensaje esperado: `Ya existe un ingrediente con ese nombre.`
 
 ### Menú
 
@@ -116,7 +116,7 @@ Mensaje esperado: `Pedido #N registrado correctamente.`
 | Nombre o correo vacío | `Todos los campos son obligatorios.` | “Validamos antes de tocar la base de datos.” |
 | Correo sin `@` | `El correo electrónico no es válido.` | “El formato se valida con expresión regular.” |
 | Correo repetido | `Ya existe un cliente con ese correo.` | “El correo es único incluso si cambia mayúsculas.” |
-| Ingrediente repetido | `Ya existe un ingrediente con ese nombre y tipo.` | “Tenemos restricción a nivel CRUD y a nivel modelo.” |
+| Ingrediente repetido | `Ya existe un ingrediente con ese nombre.` | “Tenemos restricción a nivel CRUD y a nivel modelo.” |
 | Precio negativo o cero | `El precio del menú debe ser mayor a 0.` | “No se permiten montos inválidos.” |
 | Menú sin ingredientes | `El menú debe tener al menos un ingrediente.` | “Una receta siempre necesita al menos un insumo.” |
 | Cantidad negativa en ingrediente | `La cantidad no puede ser negativa.` | “Evitamos stock y cantidades imposibles.” |
@@ -157,7 +157,6 @@ No hace falta mostrar todas en vivo. Muestra **una de ingredientes** y **una de 
 
 Si preguntan por mejoras futuras:
 
-- Edición completa de pedidos desde el historial.
 - Exportación de boletas a PDF.
 - Control de usuarios y permisos.
 - Reportes descargables y dashboard web.

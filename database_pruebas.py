@@ -1,9 +1,13 @@
 
+from pathlib import Path
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
-# Base de datos exclusiva para pruebas
-DATABASE_URL = "sqlite:///./pruebas.db"
+# Base de datos exclusiva para pruebas, junto al código del proyecto
+RUTA_BASE = Path(__file__).resolve().parent
+RUTA_DB = RUTA_BASE / "pruebas.db"
+DATABASE_URL = f"sqlite:///{RUTA_DB.as_posix()}"
 
 engine_pruebas = create_engine(
     DATABASE_URL,

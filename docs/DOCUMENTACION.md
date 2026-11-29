@@ -26,6 +26,7 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 | `gui/widgets/tabla.py` | Tabla reutilizable con ordenamiento por encabezado. |
 | `gui/widgets/componentes.py` | Tarjetas, botones, campos y combos reutilizables. |
 | `gui/widgets/ventana_boleta.py` | Ventana que muestra el texto de la boleta. |
+| `gui/widgets/ventana_pedido.py` | Ventana para editar el cliente y la descripción de un pedido. |
 | `gui/widgets/ventana_ayuda.py` | Ventana de ayuda rápida con pasos y consejos (F1). |
 | `gui/paneles/*.py` | Los siete paneles de la interfaz. |
 
@@ -34,12 +35,14 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 ### `Cliente`
 - `id`, `nombre`, `correo` (único).
 - Relación: `pedidos` (uno a muchos con `Pedido`).
-- Restricción adicional: `uq_cliente_nombre` (nombre único).
+- El nombre puede repetirse entre clientes distintos; el correo es el
+  identificador único, tal como pide la pauta.
 
 ### `Ingrediente`
 - `id`, `nombre`, `tipo`, `cantidad`, `unidad_medida`.
 - Relación: `menus` (muchos a muchos con `Menu` a través de `MenuIngrediente`).
-- Restricciones: nombre único y par `(nombre, tipo)` único.
+- Restricción: nombre único (esto también impide duplicar el par
+  `(nombre, tipo)`).
 
 ### `Menu`
 - `id`, `nombre`, `descripcion`, `precio`.
@@ -52,7 +55,9 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 
 ### `Pedido`
 - `id`, `cliente_id`, `descripcion`, `total`, `fecha_creacion`, `cantidad_menus`.
-- Relaciones: `cliente` y `detalles`.
+- Relaciones: `cliente` y `detalles` (con `cascade="all, delete-orphan"`;
+  al eliminar el pedido se eliminan sus detalles).
+- `fecha_creacion` se guarda en hora local del equipo.
 
 ### `DetallePedido`
 - `pedido_id`, `menu_id`, `cantidad`, `precio_unitario`.
@@ -68,10 +73,10 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 
 ### `crud/cliente_crud.py`
 - `validar_correo(correo)`: valida formato con expresión regular.
-- `crear_cliente(db, nombre, correo)`: normaliza y rechaza nombres y correos duplicados.
+- `crear_cliente(db, nombre, correo)`: normaliza y rechaza correos duplicados.
 - `listar_clientes(db)`: ordenados por nombre.
 - `buscar_cliente(db, id)`: lanza `ValueError` si no existe.
-- `actualizar_cliente(db, id, nombre, correo)`: evita nombres y correos repetidos en otros clientes.
+- `actualizar_cliente(db, id, nombre, correo)`: evita correos repetidos en otros clientes.
 - `eliminar_cliente(db, id)`: bloquea si tiene pedidos asociados.
 
 ### `crud/menu_crud.py`
@@ -86,13 +91,19 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 
 ### `crud/pedido_crud.py`
 - `crear_pedido(db, cliente_id, descripcion, total, cantidad_menus)`.
-- `listar_pedidos(db)`, `buscar_pedido(db, id)`.
-- `actualizar_pedido(...)` y `eliminar_pedido(db, id)`.
+- `listar_pedidos(db)`, `listar_pedidos_por_cliente(db, cliente_id)`,
+  `buscar_pedido(db, id)`.
+- `actualizar_pedido(db, id, cliente_id, descripcion, total=None,
+  cantidad_menus=None)`: permite editar cliente y descripción aunque el
+  pedido tenga detalles; el total y la cantidad solo se editan en pedidos
+  sin detalles, porque en los pedidos de compra se derivan de ellos.
+- `eliminar_pedido(db, id)`: elimina el pedido y sus detalles en cascada.
 
 ### `crud/estadistica_crud.py`
 - `contar_pedidos_por_cliente(db)`: diccionario `cliente_id -> total`.
 - `listar_pedidos_detallados(db, cliente_id=None)`: pedidos con nombre/correo del cliente.
-- `eliminar_pedido_completo(db, id)`: borra detalles y luego el pedido.
+- `eliminar_pedido_completo(db, id)`: alias de compatibilidad de
+  `eliminar_pedido` (los detalles se borran en cascada).
 - `ventas_por_periodo(db, periodo)`: diario, semanal, mensual y anual.
 - `menus_mas_comprados(db, limite)` e `ingredientes_mas_usados(db, limite)`.
 - `resumen_general(db)`: totales para tarjetas.
@@ -117,8 +128,8 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 - Campos obligatorios: se valida `strip()` antes de guardar.
 - Números: `parse_numero` rechaza textos no numéricos; se validan rangos (>=0 o >0 según el caso).
 - Correo: formato y unicidad.
-- Ingredientes: nombre y par nombre/tipo únicos.
-- Clientes: nombre y correo únicos (validación en GUI y restricción en modelo).
+- Ingredientes: nombre único (lo que también evita duplicar nombre/tipo).
+- Clientes: correo único; el nombre puede repetirse entre personas distintas.
 - Todas las operaciones de base de datos capturan `ValueError` y errores inesperados con `messagebox`.
 
 ## 7. Ayuda y navegación de la interfaz

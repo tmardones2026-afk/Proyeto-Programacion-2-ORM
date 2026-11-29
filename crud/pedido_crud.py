@@ -94,19 +94,19 @@ def actualizar_pedido(
     pedido_id: int,
     cliente_id: int,
     descripcion: str,
-    total: float,
-    cantidad_menus: int
+    total: float | None = None,
+    cantidad_menus: int | None = None
 ):
     # Buscar el pedido que queremos modificar
     pedido = buscar_pedido(db, pedido_id)
 
-    if pedido.detalles:
+    # En pedidos con detalles, el total y la cantidad se derivan de ellos.
+    # Se pueden editar el cliente y la descripción, pero no los montos.
+    if pedido.detalles and (total is not None or cantidad_menus is not None):
         raise ValueError(
-            "No se puede modificar un pedido "
-            "que ya tiene detalles de compra asociados."
+            "El total y la cantidad de menús se calculan desde los "
+            "detalles del pedido y no se pueden editar manualmente."
         )
-
-
 
     # Comprobar que el cliente exista
     cliente = db.get(Cliente, cliente_id)
@@ -120,21 +120,23 @@ def actualizar_pedido(
     if not descripcion:
         raise ValueError("La descripción es obligatoria.")
 
-    if total < 0:
-        raise ValueError("El total no puede ser negativo.")
+    if total is not None:
+        if total < 0:
+            raise ValueError("El total no puede ser negativo.")
+        pedido.total = total
 
-    if cantidad_menus <= 0:
-        raise ValueError(
-            "La cantidad de menús debe ser mayor a cero."
-        )
+    if cantidad_menus is not None:
+        if cantidad_menus <= 0:
+            raise ValueError(
+                "La cantidad de menús debe ser mayor a cero."
+            )
+        pedido.cantidad_menus = cantidad_menus
 
     # Modificar los atributos del pedido
     pedido.cliente_id = cliente_id
     pedido.descripcion = descripcion
-    pedido.total = total
-    pedido.cantidad_menus = cantidad_menus
 
-    # Guardamos en la base de datosh
+    # Guardamos en la base de datos
     try:
         db.commit()
         db.refresh(pedido)
@@ -151,15 +153,9 @@ def actualizar_pedido(
 # ELIMINAR PEDIDO (d)
 def eliminar_pedido(db: Session, pedido_id: int):
 
-    # Buscar el pedido
+    # Buscar el pedido. La relación detalles usa cascade, por lo que
+    # también se eliminan sus líneas de compra.
     pedido = buscar_pedido(db, pedido_id)
-
-    # Comprobar si tiene detalles asociados
-    if pedido.detalles:
-        raise ValueError(
-            "No se puede eliminar un pedido "
-            "que tiene detalles asociados."
-        )
 
     # Intentar eliminarlo
     try:

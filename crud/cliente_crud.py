@@ -31,13 +31,6 @@ def crear_cliente(db: Session, nombre: str, correo: str):
     if existente:
         raise ValueError("Ya existe un cliente con ese correo.")
 
-    duplicado_nombre = db.query(Cliente).filter(
-        Cliente.nombre.ilike(nombre)
-    ).first()
-
-    if duplicado_nombre:
-        raise ValueError("Ya existe un cliente con ese nombre.")
-
     cliente = Cliente(
         nombre=nombre,
         correo=correo
@@ -96,14 +89,6 @@ def actualizar_cliente(
 
     if duplicado:
         raise ValueError("Ese correo ya pertenece a otro cliente.")
-
-    duplicado_nombre = db.query(Cliente).filter(
-        Cliente.nombre.ilike(nombre),
-        Cliente.id != cliente_id
-    ).first()
-
-    if duplicado_nombre:
-        raise ValueError("Ya existe otro cliente con ese nombre.")
 
     cliente.nombre = nombre
     cliente.correo = correo

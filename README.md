@@ -62,6 +62,7 @@ Proyecto-Programacion-2-ORM/
 │   │   ├── tabla.py        # Tabla reutilizable (Treeview)
 │   │   ├── componentes.py  # Tarjetas, botones, campos y combos
 │   │   ├── ventana_boleta.py # Ventana de boleta
+│   │   ├── ventana_pedido.py # Edición de cliente/descripción de un pedido
 │   │   └── ventana_ayuda.py  # Ayuda rápida (F1)
 │   └── paneles/
 │       ├── inicio.py
@@ -97,7 +98,7 @@ para navegar entre los módulos:
 | Menús | CRUD con nombre, descripción, precio y receta de ingredientes |
 | Clientes | CRUD completo con búsqueda y validación de correo único |
 | Compra | Selección de cliente, carrito de menús, boleta y guardado del pedido |
-| Pedidos | Historial filtrable por cliente, detalle/boleta y eliminación |
+| Pedidos | Historial filtrable por cliente, detalle/boleta, edición y eliminación |
 | Gráficos | Ventas diarias, semanales, mensuales y anuales; menús más vendidos e ingredientes más usados |
 
 Los gráficos se generan con Matplotlib y los datos se guardan en SQLite
@@ -112,7 +113,7 @@ La ventana de ayuda explica los pasos, las validaciones y los atajos.
 2. **Menús**: crea un menú, asígnale un precio y agrega sus ingredientes con la cantidad requerida.
 3. **Clientes**: registra nombre y correo electrónico (el correo no se puede repetir).
 4. **Compra**: selecciona el cliente, agrega menús al carrito y genera la boleta; el pedido queda guardado.
-5. **Pedidos**: filtra por cliente, revisa la boleta o elimina un pedido.
+5. **Pedidos**: filtra por cliente, revisa la boleta, edita el cliente/descripción o elimina un pedido.
 6. **Gráficos**: elige ventas diarias, semanales, mensuales o anuales, menús más vendidos o ingredientes más usados.
 
 Para la demostración se recomienda ejecutar `python seed.py` y luego crear
@@ -159,7 +160,7 @@ Integrante 4:
 - CRUD de ingredientes: implementado y probado.
 - CRUD de clientes: implementado y probado.
 - CRUD de menús: implementado y probado.
-- CRUD de pedidos: implementado y probado.
+- CRUD de pedidos: crear (desde Compra), listar/filtrar, editar y eliminar.
 - Interfaz gráfica: implementada (7 paneles).
 - Estadísticas: implementadas con Matplotlib.
 - Integración general: implementada y probada.

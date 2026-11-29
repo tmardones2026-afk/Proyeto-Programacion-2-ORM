@@ -65,27 +65,11 @@ def listar_pedidos_detallados(db: Session, cliente_id=None):
 
 
 def eliminar_pedido_completo(db: Session, pedido_id: int):
-    """Elimina primero los detalles y luego el pedido.
+    """Elimina un pedido junto con sus detalles.
 
-    El CRUD del equipo bloquea la eliminación cuando el pedido tiene
-    detalles; la GUI necesita poder borrar pedidos de prueba o
-    registrados por error.
+    Se mantiene como alias de compatibilidad: el CRUD de pedidos ya
+    elimina los detalles en cascada.
     """
-    pedido = db.get(Pedido, pedido_id)
-
-    if pedido is None:
-        raise ValueError("El pedido no existe.")
-
-    detalles = db.query(DetallePedido).filter(
-        DetallePedido.pedido_id == pedido_id
-    ).all()
-
-    for detalle in detalles:
-        db.delete(detalle)
-
-    db.flush()
-    db.expire_all()
-
     return eliminar_pedido(db, pedido_id)
 
 

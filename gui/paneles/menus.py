@@ -21,7 +21,12 @@ from gui.tema import (
     TEXTO_SUAVE,
     fuente
 )
-from gui.utilidades import formato_clp, formato_numero, parse_numero
+from gui.utilidades import (
+    formato_clp,
+    formato_numero,
+    parse_numero,
+    parse_precio
+)
 from gui.widgets.componentes import (
     Tarjeta,
     boton_peligro,
@@ -384,7 +389,7 @@ class PanelMenus(ctk.CTkFrame):
             return
 
         try:
-            precio = parse_numero(self.entrada_precio.get())
+            precio = parse_precio(self.entrada_precio.get())
         except ValueError as error:
             messagebox.showerror(
                 "Precio inválido",
