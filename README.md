@@ -164,7 +164,7 @@ Integrante 4:
 5. Coordinar cambios en los modelos ORM.
 
 ## Entregables
-- Código fuente: este repositorio (rama `Dvasquez`).
+- Código fuente: este repositorio.
 - Diagrama UML actualizado: `UML.pdf` (generado desde `models.py` y los CRUD con `python docs/generar_uml.py`).
 - Documentación detallada: `docs/DOCUMENTACION.md`.
 - Propuesta de presentación: `docs/PRESENTACION.md`.
