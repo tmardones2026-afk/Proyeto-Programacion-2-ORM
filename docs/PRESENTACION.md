@@ -65,4 +65,4 @@ Rutina sugerida (usar `seed.py` antes):
 - No mostrar la base de datos directamente; usar la GUI.
 - Tener `seed.py` ejecutado para no perder tiempo cargando datos.
 - Ensayar la demo: cada acción debe tener un mensaje de éxito visible.
-- Si preguntan por mejoras futuras: edición de pedidos, reportes PDF y multiusuario.
+- Si preguntan por mejoras futuras: edición de los detalles de un pedido (cantidades y menús), reportes PDF y multiusuario.
