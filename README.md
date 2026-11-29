@@ -1,4 +1,3 @@
-
 # Proyecto Programación 2 - ORM
 
 ## Descripción
@@ -18,30 +17,49 @@ registrar compras, generar boletas y visualizar estadísticas.
 ## Instalación
 
 ### 1. Clonar el repositorio
+```bash
 git clone https://github.com/tmardones2026-afk/Proyeto-Programacion-2-ORM.git
+```
 
 ### 2. Entrar a la carpeta
+```bash
 cd Proyeto-Programacion-2-ORM
+```
 
 ### 3. Crear el entorno virtual
+```bash
 python -m venv .venv
+```
 
 ### 4. Activar el entorno virtual (Windows)
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
 
 ### 5. Instalar dependencias
+```bash
 python -m pip install -r requirements.txt
+```
 
 ### 6. Crear las tablas
+```bash
 python main.py
+```
 
 ### 7. (Opcional) Cargar datos de ejemplo
+```bash
 python seed.py
+```
 
 ### 8. Ejecutar la interfaz gráfica
+```bash
 python app.py
+```
 
-##Proyecto-Programacion-2-ORM/
+## Estructura del proyecto
+
+```text
+Proyecto-Programacion-2-ORM/
 ├── app.py                        # Punto de entrada de la interfaz gráfica
 ├── seed.py                       # Datos de ejemplo para probar/demostrar
 ├── compra.py                     # Carrito y confirmación de compra (equipo)
@@ -83,6 +101,8 @@ python app.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
+```
+
 ## Interfaz gráfica
 
 La aplicación se abre con `python app.py` y cuenta con una barra lateral
