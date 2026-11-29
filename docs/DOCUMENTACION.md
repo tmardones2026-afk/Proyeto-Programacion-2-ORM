@@ -9,7 +9,7 @@ Sistema de gestión para un restaurante desarrollado con Python, SQLAlchemy
 |---|---|
 | `app.py` | Punto de entrada. Crea las tablas y lanza la interfaz. |
 | `main.py` | Script de inicialización de la base de datos. |
-| `database.py` | Configuración de SQLAlchemy: `engine`, `Base` y `SessionLocal`. |
+| `database.py` | Configuración de SQLAlchemy (`engine`, `Base`, `SessionLocal`) y `confirmar_cambios`. |
 | `models.py` | Modelos ORM: `Cliente`, `Ingrediente`, `Menu`, `MenuIngrediente`, `Pedido`, `DetallePedido`. |
 | `graficos.py` | Funciones de generación de gráficos (ubicación solicitada por la pauta). |
 | `compra.py` | Carrito y confirmación de compra; crea el pedido con sus detalles. |

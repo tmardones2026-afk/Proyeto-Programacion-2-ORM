@@ -12,10 +12,6 @@ Funciones principales:
     - crear_grafico_pastel(etiquetas, valores, titulo)
 """
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 from matplotlib.figure import Figure
 
 from crud.estadistica_crud import (

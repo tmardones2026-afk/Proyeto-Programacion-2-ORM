@@ -31,3 +31,21 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+
+
+def confirmar_cambios(
+    db,
+    registro=None,
+    mensaje_error="No se pudo completar la operación en la base de datos."
+):
+    """Confirma los cambios de la sesión y revierte en caso de error."""
+    try:
+        db.commit()
+        if registro is not None:
+            db.refresh(registro)
+    except IntegrityError:
+        db.rollback()
+        raise ValueError(mensaje_error)
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise ValueError(f"{mensaje_error} ({error})")

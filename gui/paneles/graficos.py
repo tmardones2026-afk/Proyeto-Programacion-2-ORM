@@ -180,38 +180,50 @@ class PanelGraficos(ctk.CTkFrame):
         with SessionLocal() as db:
             es_pastel = False
             etiqueta_x = "Cantidad"
+            titulo = tipo
 
             if tipo == "Ventas diarias":
                 etiquetas, valores = ventas_por_periodo(db, "diario")
                 horizontal = False
                 color = ACENTO
+                titulo = "Ventas diarias (últimos 14 días)"
+                etiqueta_x = "Día"
             elif tipo == "Ventas semanales":
                 etiquetas, valores = ventas_por_periodo(db, "semanal")
                 horizontal = False
                 color = ACENTO
+                titulo = "Ventas semanales (últimas 8 semanas)"
+                etiqueta_x = "Semana"
             elif tipo == "Ventas mensuales":
                 etiquetas, valores = ventas_por_periodo(db, "mensual")
                 horizontal = False
                 color = ACENTO
+                titulo = "Ventas mensuales (últimos 12 meses)"
+                etiqueta_x = "Mes"
             elif tipo == "Ventas anuales":
                 etiquetas, valores = ventas_por_periodo(db, "anual")
                 horizontal = False
                 color = ACENTO
+                titulo = "Ventas anuales"
+                etiqueta_x = "Año"
             elif tipo == "Menús más comprados":
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = True
                 color = INFO
+                titulo = "Menús más comprados"
                 etiqueta_x = "Unidades vendidas"
             elif tipo == "Menús más comprados (pastel)":
                 etiquetas, valores = menus_mas_comprados(db)
                 horizontal = False
                 color = INFO
                 es_pastel = True
+                titulo = "Distribución de menús más comprados"
                 etiqueta_x = "Unidades vendidas"
             else:
                 etiquetas, valores = ingredientes_mas_usados(db)
                 horizontal = True
                 color = EXITO
+                titulo = "Uso de ingredientes según pedidos"
                 etiqueta_x = "Cantidad utilizada (según unidad)"
 
         self.figura.clear()
@@ -269,13 +281,17 @@ class PanelGraficos(ctk.CTkFrame):
 
             ejes.set_ylabel("")
             ejes.set_title(
-                "Distribución de menús más comprados",
-                color=TEXTO_SUAVE,
-                fontsize=11
+                titulo,
+                color=TEXTO,
+                fontsize=12,
+                pad=10
             )
         elif horizontal:
             barras = ejes.barh(
                 etiquetas, valores, color=color, height=0.6
+            )
+            ejes.set_title(
+                titulo, color=TEXTO, fontsize=12, pad=10
             )
             ejes.set_xlabel(
                 etiqueta_x, color=TEXTO_SUAVE, fontsize=10
@@ -310,6 +326,12 @@ class PanelGraficos(ctk.CTkFrame):
         else:
             barras = ejes.bar(
                 etiquetas, valores, color=color, width=0.6
+            )
+            ejes.set_title(
+                titulo, color=TEXTO, fontsize=12, pad=10
+            )
+            ejes.set_xlabel(
+                etiqueta_x, color=TEXTO_SUAVE, fontsize=10
             )
             ejes.set_ylabel(
                 "Ventas (CLP)", color=TEXTO_SUAVE, fontsize=10

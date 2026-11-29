@@ -267,6 +267,31 @@ def _pagina_clases(pdf):
     for origen, destino, mult_origen, mult_destino, tipo in RELACIONES:
         clase_a = por_nombre[origen]
         clase_b = por_nombre[destino]
+
+        if origen == "Ingrediente" and destino == "MenuIngrediente":
+            # Enrutar por debajo de Menu para no cruzar su caja
+            x_a = clase_a["x"] + clase_a["w"] / 2
+            x_b = clase_b["x"] + clase_b["w"] / 2
+            y_base = clase_a["y"]
+            y_canal = 0.088
+            axes.plot(
+                [x_a, x_a, x_b, x_b],
+                [y_base, y_canal, y_canal, y_base],
+                linewidth=1.2,
+                color="#457B9D"
+            )
+            axes.text(
+                x_a + 0.015, y_base - 0.018, mult_origen,
+                ha="left", va="center", fontsize=7.6,
+                fontweight="bold", color="#457B9D"
+            )
+            axes.text(
+                x_b - 0.015, y_base - 0.018, mult_destino,
+                ha="right", va="center", fontsize=7.6,
+                fontweight="bold", color="#457B9D"
+            )
+            continue
+
         centro_a = _centro(clase_a)
         centro_b = _centro(clase_b)
         punto_a = _punto_borde(clase_a, centro_b)
@@ -278,14 +303,24 @@ def _pagina_clases(pdf):
             linewidth=1.2, color="#457B9D"
         ))
 
-        signo = 0.016 if punto_a[0] < punto_b[0] else -0.016
+        dx = punto_b[0] - punto_a[0]
+        dy = punto_b[1] - punto_a[1]
+        dist = (dx * dx + dy * dy) ** 0.5 or 1.0
+        ux, uy = dx / dist, dy / dist
+        # Desplazar hacia el exterior de cada caja y levemente en perpendicular
+        px, py = (-uy * 0.012, ux * 0.012) if abs(dx) >= abs(dy) else (0.016, 0.0)
+
         axes.text(
-            punto_a[0] + signo, punto_a[1] + 0.014, mult_origen,
+            punto_a[0] + ux * 0.018 + px,
+            punto_a[1] + uy * 0.018 + py,
+            mult_origen,
             ha="center", va="center", fontsize=7.6,
             fontweight="bold", color="#457B9D"
         )
         axes.text(
-            punto_b[0] + signo, punto_b[1] + 0.014, mult_destino,
+            punto_b[0] - ux * 0.020 + px,
+            punto_b[1] - uy * 0.020 + py,
+            mult_destino,
             ha="center", va="center", fontsize=7.6,
             fontweight="bold", color="#457B9D"
         )
@@ -359,9 +394,9 @@ def _pagina_crud(pdf):
 
             for indice, funcion in enumerate(funciones):
                 axes.text(
-                    x + 0.018, top - 0.063 - indice * 0.023,
+                    x + 0.015, top - 0.063 - indice * 0.023,
                     "• " + funcion,
-                    ha="left", va="center", fontsize=7.1,
+                    ha="left", va="center", fontsize=6.4,
                     family="DejaVu Sans Mono", color="#1D3557"
                 )
 

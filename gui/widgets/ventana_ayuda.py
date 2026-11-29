@@ -18,7 +18,7 @@ SECCIONES = [
     (
         "1. Ingredientes",
         "Registra primero el inventario: nombre, tipo, cantidad y unidad.\n"
-        "No puedes repetir el mismo nombre ni el mismo nombre y tipo."
+        "Cada ingrediente debe tener un nombre único (evita duplicados)."
     ),
     (
         "2. Menús",
@@ -28,7 +28,7 @@ SECCIONES = [
     ),
     (
         "3. Clientes",
-        "Ingresa nombre y correo. El correo y el nombre deben ser únicos.\n"
+        "Ingresa nombre y correo. El correo debe ser único para cada cliente.\n"
         "Si el correo es inválido o está repetido, verás un mensaje."
     ),
     (
