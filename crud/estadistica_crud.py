@@ -18,12 +18,12 @@ from models import (
     Ingrediente,
     Menu,
     MenuIngrediente,
-    Pedido
+    Pedido,
 )
 
 MESES_CORTOS = [
     "ene", "feb", "mar", "abr", "may", "jun",
-    "jul", "ago", "sep", "oct", "nov", "dic"
+    "jul", "ago", "sep", "oct", "nov", "dic",
 ]
 
 
@@ -58,7 +58,7 @@ def listar_pedidos_detallados(db: Session, cliente_id=None):
             "descripcion": pedido.descripcion,
             "fecha": pedido.fecha_creacion,
             "total": pedido.total,
-            "cantidad_menus": pedido.cantidad_menus
+            "cantidad_menus": pedido.cantidad_menus,
         }
         for pedido in consulta.all()
     ]
@@ -111,9 +111,9 @@ def ventas_por_periodo(db: Session, periodo: str = "diario"):
                 continue
 
             if inicio <= dia <= hoy:
-                valores[(dia - inicio).days] += float(total or 0)
+                valores[(dia - inicio).days] += float(total or 0.0)
 
-        return etiquetas, valores
+        return etiquetas, [round(v, 2) for v in valores]
 
     if periodo == "semanal":
         semanas = 8
@@ -135,9 +135,9 @@ def ventas_por_periodo(db: Session, periodo: str = "diario"):
             lunes = dia - timedelta(days=dia.weekday())
 
             if lunes in inicios:
-                valores[inicios.index(lunes)] += float(total or 0)
+                valores[inicios.index(lunes)] += float(total or 0.0)
 
-        return etiquetas, valores
+        return etiquetas, [round(v, 2) for v in valores]
 
     if periodo == "mensual":
         meses = 12
@@ -159,9 +159,9 @@ def ventas_por_periodo(db: Session, periodo: str = "diario"):
             clave = (dia.year, dia.month)
 
             if clave in claves:
-                valores[claves.index(clave)] += float(total or 0)
+                valores[claves.index(clave)] += float(total or 0.0)
 
-        return etiquetas, valores
+        return etiquetas, [round(v, 2) for v in valores]
 
     if periodo == "anual":
         fechas_validas = [
@@ -182,19 +182,22 @@ def ventas_por_periodo(db: Session, periodo: str = "diario"):
             if dia is None:
                 continue
 
-            valores[anios.index(dia.year)] += float(total or 0)
+            valores[anios.index(dia.year)] += float(total or 0.0)
 
-        return etiquetas, valores
+        return etiquetas, [round(v, 2) for v in valores]
 
     raise ValueError("Periodo de ventas no válido.")
 
 
 def menus_mas_comprados(db: Session, limite: int = 8):
+    if limite <= 0:
+        raise ValueError("El límite debe ser mayor a 0.")
+
     total = func.sum(DetallePedido.cantidad)
     filas = (
         db.query(Menu.nombre, total)
         .join(DetallePedido, DetallePedido.menu_id == Menu.id)
-        .group_by(Menu.id)
+        .group_by(Menu.id, Menu.nombre)
         .order_by(total.desc())
         .limit(limite)
         .all()
@@ -203,11 +206,14 @@ def menus_mas_comprados(db: Session, limite: int = 8):
 
     return (
         [fila[0] for fila in filas],
-        [int(fila[1] or 0) for fila in filas]
+        [int(fila[1] or 0) for fila in filas],
     )
 
 
 def ingredientes_mas_usados(db: Session, limite: int = 8):
+    if limite <= 0:
+        raise ValueError("El límite debe ser mayor a 0.")
+
     uso = func.sum(
         DetallePedido.cantidad * MenuIngrediente.cantidad_requerida
     )
@@ -215,13 +221,17 @@ def ingredientes_mas_usados(db: Session, limite: int = 8):
         db.query(Ingrediente.nombre, Ingrediente.unidad_medida, uso)
         .join(
             MenuIngrediente,
-            MenuIngrediente.ingrediente_id == Ingrediente.id
+            MenuIngrediente.ingrediente_id == Ingrediente.id,
         )
         .join(
             DetallePedido,
-            DetallePedido.menu_id == MenuIngrediente.menu_id
+            DetallePedido.menu_id == MenuIngrediente.menu_id,
         )
-        .group_by(Ingrediente.id, Ingrediente.nombre, Ingrediente.unidad_medida)
+        .group_by(
+            Ingrediente.id,
+            Ingrediente.nombre,
+            Ingrediente.unidad_medida,
+        )
         .order_by(uso.desc())
         .limit(limite)
         .all()
@@ -232,15 +242,15 @@ def ingredientes_mas_usados(db: Session, limite: int = 8):
         f"{nombre} ({unidad})".strip() if unidad else nombre
         for nombre, unidad, _ in filas
     ]
-    valores = [float(fila[2] or 0) for fila in filas]
+    valores = [round(float(fila[2] or 0.0), 4) for fila in filas]
 
     return etiquetas, valores
 
 
 def resumen_general(db: Session):
-    total_ventas = db.query(
-        func.coalesce(func.sum(Pedido.total), 0.0)
-    ).scalar() or 0.0
+    total_ventas = (
+        db.query(func.coalesce(func.sum(Pedido.total), 0.0)).scalar() or 0.0
+    )
     total_pedidos = db.query(func.count(Pedido.id)).scalar() or 0
 
     hoy = date.today()
@@ -252,16 +262,14 @@ def resumen_general(db: Session):
         if dia is not None and dia == hoy:
             pedidos_hoy += 1
 
-    ticket = (total_ventas / total_pedidos) if total_pedidos else 0.0
+    ticket = (float(total_ventas) / total_pedidos) if total_pedidos else 0.0
 
     return {
         "clientes": db.query(func.count(Cliente.id)).scalar() or 0,
         "menus": db.query(func.count(Menu.id)).scalar() or 0,
-        "ingredientes": db.query(
-            func.count(Ingrediente.id)
-        ).scalar() or 0,
+        "ingredientes": db.query(func.count(Ingrediente.id)).scalar() or 0,
         "pedidos": total_pedidos,
-        "ventas": float(total_ventas),
-        "ticket_promedio": float(ticket),
-        "pedidos_hoy": pedidos_hoy
+        "ventas": round(float(total_ventas), 2),
+        "ticket_promedio": round(float(ticket), 2),
+        "pedidos_hoy": pedidos_hoy,
     }
