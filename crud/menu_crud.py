@@ -1,17 +1,26 @@
+import math
 from sqlalchemy.orm import Session, joinedload
 
 from database import confirmar_cambios
-from models import Menu, MenuIngrediente, Ingrediente
+from models import Ingrediente, Menu, MenuIngrediente
 
 
-def _validar_datos_menu(nombre: str, descripcion: str, precio: float) -> tuple[str, str, float]:
-    nombre_limpio = nombre.strip()
-    descripcion_limpia = descripcion.strip()
+def _es_numero_valido(valor) -> bool:
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        return False
+    return not math.isnan(valor) and not math.isinf(valor)
+
+
+def _validar_datos_menu(
+    nombre: str, descripcion: str, precio: float
+) -> tuple[str, str, float]:
+    nombre_limpio = (nombre or "").strip()
+    descripcion_limpia = (descripcion or "").strip()
 
     if not nombre_limpio or not descripcion_limpia:
         raise ValueError("El nombre y la descripción del menú son obligatorios.")
 
-    if precio <= 0:
+    if not _es_numero_valido(precio) or precio <= 0:
         raise ValueError("El precio del menú debe ser mayor a 0.")
 
     return nombre_limpio, descripcion_limpia, float(precio)
@@ -19,7 +28,7 @@ def _validar_datos_menu(nombre: str, descripcion: str, precio: float) -> tuple[s
 
 def _validar_y_resolver_ingredientes(
     db: Session,
-    ingredientes_data: list[dict] | None
+    ingredientes_data: list[dict] | None,
 ) -> list[tuple[Ingrediente, float]]:
     """
     Valida que cada ingrediente exista en la BD, no esté repetido en la misma lista
@@ -41,14 +50,14 @@ def _validar_y_resolver_ingredientes(
                 "Cada ingrediente debe incluir 'ingrediente_id' y 'cantidad_requerida'."
             )
 
+        if not _es_numero_valido(cantidad_requerida) or cantidad_requerida <= 0:
+            raise ValueError(
+                "La cantidad requerida de cada ingrediente debe ser mayor a 0."
+            )
+
         if ingrediente_id in ids_vistos:
             raise ValueError(
                 f"El ingrediente con ID {ingrediente_id} está duplicado en el menú."
-            )
-
-        if cantidad_requerida <= 0:
-            raise ValueError(
-                "La cantidad requerida de cada ingrediente debe ser mayor a 0."
             )
 
         ingrediente = db.get(Ingrediente, ingrediente_id)
@@ -68,7 +77,7 @@ def crear_menu(
     nombre: str,
     descripcion: str,
     precio: float,
-    ingredientes: list[dict] | None = None
+    ingredientes: list[dict] | None = None,
 ):
     """
     Crea un menú con precio y asocia ingredientes existentes con su cantidad requerida.
@@ -87,14 +96,14 @@ def crear_menu(
     menu = Menu(
         nombre=nombre_limpio,
         descripcion=descripcion_limpia,
-        precio=precio_valido
+        precio=precio_valido,
     )
 
     for ingrediente, cantidad_requerida in ingredientes_resueltos:
         menu.ingredientes.append(
             MenuIngrediente(
                 ingrediente_id=ingrediente.id,
-                cantidad_requerida=cantidad_requerida
+                cantidad_requerida=cantidad_requerida,
             )
         )
 
@@ -138,7 +147,7 @@ def actualizar_menu(
     menu_id: int,
     nombre: str,
     descripcion: str,
-    precio: float
+    precio: float,
 ):
     """Actualiza los datos básicos (nombre, descripción, precio) de un menú."""
     menu = db.get(Menu, menu_id)
@@ -149,10 +158,14 @@ def actualizar_menu(
         nombre, descripcion, precio
     )
 
-    duplicado = db.query(Menu).filter(
-        Menu.nombre.ilike(nombre_limpio),
-        Menu.id != menu_id
-    ).first()
+    duplicado = (
+        db.query(Menu)
+        .filter(
+            Menu.nombre.ilike(nombre_limpio),
+            Menu.id != menu_id,
+        )
+        .first()
+    )
     if duplicado:
         raise ValueError("Ya existe otro menú con ese nombre.")
 
@@ -168,7 +181,7 @@ def actualizar_menu(
 def reemplazar_ingredientes_menu(
     db: Session,
     menu_id: int,
-    ingredientes: list[dict]
+    ingredientes: list[dict],
 ):
     """
     Reemplaza por completo la lista de ingredientes y cantidades de un menú existente.
@@ -176,20 +189,24 @@ def reemplazar_ingredientes_menu(
     menu = obtener_menu_por_id(db, menu_id)
     ingredientes_resueltos = _validar_y_resolver_ingredientes(db, ingredientes)
 
-    menu.ingredientes.clear()
-    db.flush()
+    try:
+        menu.ingredientes.clear()
+        db.flush()
 
-    for ingrediente, cantidad_requerida in ingredientes_resueltos:
-        menu.ingredientes.append(
-            MenuIngrediente(
-                ingrediente_id=ingrediente.id,
-                cantidad_requerida=cantidad_requerida
+        for ingrediente, cantidad_requerida in ingredientes_resueltos:
+            menu.ingredientes.append(
+                MenuIngrediente(
+                    ingrediente_id=ingrediente.id,
+                    cantidad_requerida=cantidad_requerida,
+                )
             )
-        )
 
-    confirmar_cambios(
-        db, menu, "No se pudieron actualizar los ingredientes del menú."
-    )
+        confirmar_cambios(
+            db, menu, "No se pudieron actualizar los ingredientes del menú."
+        )
+    except Exception:
+        db.rollback()
+        raise
 
     return menu
 
@@ -198,7 +215,7 @@ def agregar_o_actualizar_ingrediente_menu(
     db: Session,
     menu_id: int,
     ingrediente_id: int,
-    cantidad_requerida: float
+    cantidad_requerida: float,
 ):
     """
     Agrega un ingrediente existente a un menú o actualiza su cantidad_requerida
@@ -206,7 +223,7 @@ def agregar_o_actualizar_ingrediente_menu(
     """
     menu = obtener_menu_por_id(db, menu_id)
 
-    if cantidad_requerida <= 0:
+    if not _es_numero_valido(cantidad_requerida) or cantidad_requerida <= 0:
         raise ValueError("La cantidad requerida debe ser mayor a 0.")
 
     ingrediente = db.get(Ingrediente, ingrediente_id)
@@ -217,7 +234,7 @@ def agregar_o_actualizar_ingrediente_menu(
         db.query(MenuIngrediente)
         .filter(
             MenuIngrediente.menu_id == menu.id,
-            MenuIngrediente.ingrediente_id == ingrediente.id
+            MenuIngrediente.ingrediente_id == ingrediente.id,
         )
         .first()
     )
@@ -228,7 +245,7 @@ def agregar_o_actualizar_ingrediente_menu(
         relacion = MenuIngrediente(
             menu_id=menu.id,
             ingrediente_id=ingrediente.id,
-            cantidad_requerida=float(cantidad_requerida)
+            cantidad_requerida=float(cantidad_requerida),
         )
         db.add(relacion)
 
@@ -247,7 +264,7 @@ def quitar_ingrediente_menu(db: Session, menu_id: int, ingrediente_id: int):
         db.query(MenuIngrediente)
         .filter(
             MenuIngrediente.menu_id == menu.id,
-            MenuIngrediente.ingrediente_id == ingrediente_id
+            MenuIngrediente.ingrediente_id == ingrediente_id,
         )
         .first()
     )
@@ -270,6 +287,11 @@ def eliminar_menu(db: Session, menu_id: int):
     """
     menu = obtener_menu_por_id(db, menu_id)
 
+    if menu.detalles_pedido:
+        raise ValueError(
+            "No se puede eliminar el menú porque está asociado a pedidos."
+        )
+
     for rel in list(menu.ingredientes):
         db.delete(rel)
     db.delete(menu)
@@ -277,7 +299,7 @@ def eliminar_menu(db: Session, menu_id: int):
         db,
         mensaje_error=(
             "No se puede eliminar el menú porque está asociado a pedidos."
-        )
+        ),
     )
 
     return True
@@ -300,33 +322,39 @@ def calcular_compra_menus(db: Session, items_compra: list[dict]) -> dict:
         menu_id = item.get("menu_id")
         cantidad = item.get("cantidad")
 
-        if menu_id is None or cantidad is None or cantidad <= 0:
+        if (
+            menu_id is None
+            or cantidad is None
+            or isinstance(cantidad, bool)
+            or not isinstance(cantidad, int)
+            or cantidad <= 0
+        ):
             raise ValueError(
-                "Cada elemento de compra debe tener 'menu_id' y 'cantidad' mayor a 0."
+                "Cada elemento de compra debe tener 'menu_id' y 'cantidad' entera mayor a 0."
             )
 
         menu = obtener_menu_por_id(db, menu_id)
-        subtotal = float(menu.precio) * int(cantidad)
+        subtotal = float(menu.precio) * cantidad
         total_compra += subtotal
 
         detalle_menus.append({
             "menu_id": menu.id,
             "nombre": menu.nombre,
             "precio_unitario": float(menu.precio),
-            "cantidad": int(cantidad),
-            "subtotal": subtotal
+            "cantidad": cantidad,
+            "subtotal": subtotal,
         })
 
         for rel in menu.ingredientes:
             ing = rel.ingrediente
-            req_total = float(rel.cantidad_requerida) * int(cantidad)
+            req_total = float(rel.cantidad_requerida) * cantidad
             if ing.id not in ingredientes_totales:
                 ingredientes_totales[ing.id] = {
                     "ingrediente_id": ing.id,
                     "nombre": ing.nombre,
                     "unidad_medida": ing.unidad_medida,
                     "cantidad_requerida_total": req_total,
-                    "stock_disponible": float(ing.cantidad)
+                    "stock_disponible": float(ing.cantidad),
                 }
             else:
                 ingredientes_totales[ing.id]["cantidad_requerida_total"] += req_total
@@ -334,5 +362,5 @@ def calcular_compra_menus(db: Session, items_compra: list[dict]) -> dict:
     return {
         "detalle_menus": detalle_menus,
         "total_compra": total_compra,
-        "ingredientes_requeridos": list(ingredientes_totales.values())
+        "ingredientes_requeridos": list(ingredientes_totales.values()),
     }
